@@ -145,7 +145,8 @@ usage() {
 
 # Initialize variables
 PROJECT=""
-TAG="develop"
+TAG="rlazur_numuCC0pi1pi0"  # Default to the branch with the numuCC0pi1pi0 selection
+# TAG="feature/rlazur_numuCC0pi1pi0"
 SAMPLE=""
 FORCE=""
 STAGE_TIMEOUT=7200
@@ -376,8 +377,7 @@ PROCESS_START=$(now_s)
 # network, and slow compilation at shipping a prebuilt tarball instead.
 
 # Setup CVMFS area
-t0=$(now_s)
-source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
+source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh
 
 # Setup the required dependencies
 setup sbnana v10_01_04 -q e26:prof

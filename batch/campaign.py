@@ -25,7 +25,7 @@ from utilities import (create_new_project, check_project_status, launch_jobsub,
                        MIN_OUTPUT_BYTES, reconcile_project, format_reconcile_report,
                        local_tmp_dir)
 
-# Repo root is two levels above this script (batch/ -> repo root).
+# Repo root is two levels above this script (batch/ -> repo root)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOML_DIR = REPO_ROOT / 'selection' / 'toml'
 
