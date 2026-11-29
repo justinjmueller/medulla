@@ -727,8 +727,8 @@ namespace vars
     REGISTER_VAR_SCOPE(RegistrationScope::Both, pn_lp, pn_lp);
 
         /**
-     * @brief Variable for dalpha_3D of the interaction.
-     * @details dalpha_3D is a generalized kinematic imbalance (GKI) variable
+     * @brief Variable for dalpha3D of the interaction.
+     * @details dalpha3D is a generalized kinematic imbalance (GKI) variable
      * defined as the 3D angle between the momentum transfer vector q and the
      * missing momentum (struck nucleon momentum) vector pn. The neutrino
      * energy is calculated using @ref vars::visible_energy, and the neutrino
@@ -736,12 +736,12 @@ namespace vars
      * unit vector pointing from the NuMI target to the interaction vertex.
      * @tparam T the type of interaction (true or reco).
      * @param obj the interaction to apply the variable on.
-     * @return the dalpha_3D of the interaction in radians.
+     * @return the dalpha3D of the interaction in radians.
      * @note The switch to the NuMI beam direction instead of the BNB axis is
      * applied by the definition of a preprocessor macro (BEAM_IS_NUMI).
      */
     template<class T>
-    double dalpha_3D(const T & obj)
+    double dalpha3D(const T & obj)
     {
         utilities::three_vector lepton_pt = {0, 0, 0};
         utilities::three_vector lepton_pl = {0, 0, 0};
@@ -778,10 +778,10 @@ namespace vars
         double q_dot_pn = -1 * utilities::dot_product(total_pt, lepton_pt) + q_l * dp_l;
         return std::acos(q_dot_pn / (q_mag * pn_mag));
     }
-    REGISTER_VAR_SCOPE(RegistrationScope::Both, dalpha_3D, dalpha_3D);
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, dalpha3D, dalpha3D);
 
     /**
-     * @brief Variable for dalpha_3D of the interaction counting only the
+     * @brief Variable for dalpha3D of the interaction counting only the
      * leading charged lepton and proton.
      * @details This function calculates the 3D angle between the momentum
      * transfer vector q and the missing momentum vector pn using only the
@@ -789,12 +789,12 @@ namespace vars
      * calculated using @ref vars::visible_energy.
      * @tparam T the type of interaction (true or reco).
      * @param obj the interaction to apply the variable on.
-     * @return the dalpha_3D of the leading charged lepton and proton in radians.
+     * @return the dalpha3D of the leading charged lepton and proton in radians.
      * @note The switch to the NuMI beam direction instead of the BNB axis is
      * applied by the definition of a preprocessor macro (BEAM_IS_NUMI).
      */
     template<class T>
-    double dalpha_3D_lp(const T & obj)
+    double dalpha3D_lp(const T & obj)
     {
         utilities::three_vector l_pt = {0, 0, 0};
         utilities::three_vector p_pt = {0, 0, 0};
@@ -841,11 +841,11 @@ namespace vars
         double q_dot_pn = -1 * utilities::dot_product(total_pt, l_pt) + q_l * dp_l;
         return std::acos(q_dot_pn / (q_mag * pn_mag));
     }
-    REGISTER_VAR_SCOPE(RegistrationScope::Both, dalpha_3D_lp, dalpha_3D_lp);
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, dalpha3D_lp, dalpha3D_lp);
 
     /**
-     * @brief Variable for dphi_3D of the interaction.
-     * @details dphi_3D is a generalized kinematic imbalance (GKI) variable
+     * @brief Variable for dphi3D of the interaction.
+     * @details dphi3D is a generalized kinematic imbalance (GKI) variable
      * defined as the 3D opening angle between the momentum transfer vector q
      * and the total hadronic momentum vector. The neutrino energy is
      * calculated using @ref vars::visible_energy, and the neutrino direction
@@ -853,12 +853,12 @@ namespace vars
      * vector pointing from the NuMI target to the interaction vertex.
      * @tparam T the type of interaction (true or reco).
      * @param obj the interaction to apply the variable on.
-     * @return the dphi_3D of the interaction in radians.
+     * @return the dphi3D of the interaction in radians.
      * @note The switch to the NuMI beam direction instead of the BNB axis is
      * applied by the definition of a preprocessor macro (BEAM_IS_NUMI).
      */
     template<class T>
-    double dphi_3D(const T & obj)
+    double dphi3D(const T & obj)
     {
         utilities::three_vector lepton_pt = {0, 0, 0};
         utilities::three_vector lepton_pl = {0, 0, 0};
@@ -900,22 +900,22 @@ namespace vars
         double q_dot_h = -1 * utilities::dot_product(lepton_pt, hadronic_pt) + q_l * h_l;
         return std::acos(q_dot_h / (q_mag * h_mag));
     }
-    REGISTER_VAR_SCOPE(RegistrationScope::Both, dphi_3D, dphi_3D);
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, dphi3D, dphi3D);
 
     /**
-     * @brief Variable for dphi_3D of the interaction counting only the
+     * @brief Variable for dphi3D of the interaction counting only the
      * leading charged lepton and proton.
      * @details This function calculates the 3D opening angle between the
      * momentum transfer vector q and the leading proton momentum vector.
      * The neutrino energy is calculated using @ref vars::visible_energy.
      * @tparam T the type of interaction (true or reco).
      * @param obj the interaction to apply the variable on.
-     * @return the dphi_3D of the leading charged lepton and proton in radians.
+     * @return the dphi3D of the leading charged lepton and proton in radians.
      * @note The switch to the NuMI beam direction instead of the BNB axis is
      * applied by the definition of a preprocessor macro (BEAM_IS_NUMI).
      */
     template<class T>
-    double dphi_3D_lp(const T & obj)
+    double dphi3D_lp(const T & obj)
     {
         utilities::three_vector l_pt = {0, 0, 0};
         utilities::three_vector p_pt = {0, 0, 0};
@@ -959,7 +959,7 @@ namespace vars
         double q_dot_p = -1 * utilities::dot_product(l_pt, p_pt) + q_l * p_l;
         return std::acos(q_dot_p / (q_mag * p_mag));
     }
-    REGISTER_VAR_SCOPE(RegistrationScope::Both, dphi_3D_lp, dphi_3D_lp);
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, dphi3D_lp, dphi3D_lp);
 
     /**
      * @brief Variable for the opening angle between leading muon and proton.
