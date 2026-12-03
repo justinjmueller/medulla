@@ -39,3 +39,4 @@ selection/toml/icarus_nueCC_inclusive_2026/selection.toml
 spineplot/configurations/common/samples.toml
 spineplot/configurations/common/styles.toml
 spineplot/configurations/common/variables.toml
+batch/sys_template.toml
