@@ -70,7 +70,16 @@ class Style:
         medulla_plot_dir = environ.get("MEDULLA_PLOT_DIR", "")
 
         self._name = name
-        self._style = f'{medulla_plot_dir}/{style_sheet}' if medulla_plot_dir else style_sheet
+        if medulla_plot_dir:
+            self._style = f'{medulla_plot_dir}/{style_sheet}'
+        else:
+            from pathlib import Path
+            p = Path(style_sheet)
+            if not p.is_absolute() and not p.exists():
+                alt = Path(__file__).resolve().parent / p
+                self._style = str(alt) if alt.exists() else style_sheet
+            else:
+                self._style = style_sheet
         self._markers = markers
         self._default_figsize = default_figsize
         self._title = None if title == 'none' else title
