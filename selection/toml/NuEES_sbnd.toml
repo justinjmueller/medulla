@@ -1,0 +1,196 @@
+[parameters]
+photon_threshold = 25.0
+electron_threshold = 70.0 #Previous cut: 70.0 test with 50 fail!
+muon_threshold = 25
+pion_threshold = 25.0
+proton_threshold = 25.0
+
+
+[general]
+output = "output_onBeamData"
+#output = "output_mcSample_dirtLowE"
+#output = "output_mcSample_1e20"
+primfn = "default_primary_classification"
+pidfn = "default_pid"
+fsthresh = [
+    "@photon_threshold",
+    "@electron_threshold",
+    "@muon_threshold",
+    "@pion_threshold",
+    "@proton_threshold",
+]
+
+[[sample]]
+#name = "simulation"
+name = "sbnd_bnblight"
+#name = "sbnd_offbnblight"
+#path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/mc_MCP2025B_v10_06_00_09_prodgenie_corsika_proton_rockbox_lowenergydirt_sbnd_CV_caf_sbnd/00*/*/*ar23p.flat.caf.root"
+#path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/mc_MCP2025B_5e18_v10_06_00_09_prodgenie_corsika_proton_rockbox_sbnd_CV_caf_sbnd/*/*/*ar23p.flat.caf.root"
+#####path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/mc_MCP2025C_1e20_v10_06_00_09_prodgenie_corsika_proton_rockbox_sbnd_CV_caf_sbnd/0037/*/*ar23p.flat.caf.root"
+#path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/data_MCP2025C_Spring25_reprocess_Intime_offbeamlight_v10_06_00_09_caf_sbnd/000[0,1,2,3]/90/reco2_reco1_filtered_decoded-raw_filtered_data_EventBuilder*.flat.caf.root"
+#path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/data_MCP2025C_Spring25_reprocess_Intime_offbeamlight_v10_06_00_09_caf_sbnd/0003/00/reco2_reco1_filtered_decoded-raw_filtered_data_EventBuilder*.flat.caf.root"
+path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/data_MCP2025C_Spring25_reprocess_FixedDev_bnblight_v10_06_00_09_caf_sbnd/*/*/*flat.caf.root"
+#path = "/pnfs/sbn/persistent/users/mueller/osc/sbnd/data_MCP2025C_Spring25_reprocess_FixedDev_bnblight_v10_06_00_09_caf_sbnd/0000/00/*_run18255_*.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input000-reweighted.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input*-reweighted.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc1e20/input*-reweighted.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mcfull/mc*-input*-reweighted.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mcfull/mc1e20-input000-reweighted.flat.caf.root"
+#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc*e*/input*-reweighted.flat.caf.root"
+ismc = false
+
+[[tree]]
+name = "variables_nocuts"
+sim_only = false
+issignal = false
+isdata = true
+mode = "reco"
+add_systematics = false
+cut = [{name = "no_cut", type = "event"},]
+branch = [
+    {name = "neutrino_id",            type = "true"},
+    {name = "cc",                    type = "mctruth"},
+    {name = "pdg",                   type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "parent_pdg",            type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "interaction_type",      type = "mctruth"},
+    {name = "interaction_mode",      type = "mctruth"},
+    {name = "neutrino_energy",       type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "category",              type = "true"},
+    {name = "visible_energy",        type = "both"},
+    {name = "fiducial",              type = "reco"},
+    {name = "containment",           type = "reco"},
+    {name = "flash_time",            type = "reco"},
+    {name = "flash_score",           type = "reco"},
+#    {name = "beam_costheta",         type = "reco"},
+    {name = "vertex_x",              type = "both"},
+    {name = "vertex_y",              type = "both"},
+    {name = "vertex_z",              type = "both"},
+    {name = "photon_multiplicity",   type = "reco", parameters = [ "@photon_threshold"   ]},
+    {name = "electron_multiplicity", type = "reco", parameters = [ "@electron_threshold" ]},
+    {name = "muon_multiplicity",     type = "reco", parameters = [ "@muon_threshold"     ]},
+    {name = "pion_multiplicity",     type = "reco", parameters = [ "@pion_threshold"     ]},
+    {name = "proton_multiplicity",   type = "reco", parameters = [ "@proton_threshold"   ]},
+    {name = "ke",                    type = "both_particle", selector = "leading_electron"   },
+    {name = "start_dedx",            type = "reco_particle", selector = "leading_electron"   },
+    {name = "start_straightness",    type = "reco_particle", selector = "leading_electron"   },
+    {name = "axial_spread",          type = "reco_particle", selector = "leading_electron"   },
+    {name = "directional_spread",    type = "reco_particle", selector = "leading_electron"   },
+    {name = "vertex_distance",       type = "reco_particle", selector = "leading_electron"   },
+    {name = "electron_softmax",      type = "reco_particle", selector = "leading_electron"   },
+    {name = "photon_softmax",        type = "reco_particle", selector = "leading_electron"   },
+    {name = "dpT",                   type = "both_particle", selector = "leading_electron"   },
+    {name = "polar_angle",           type = "both_particle", selector = "leading_electron"   },
+    {name = "energy",                type = "both_particle", selector = "leading_electron"   },
+    {name = "e_theta2",              type = "both_particle", selector = "leading_electron"   },
+    {name = "primary_classification",type = "both_particle", selector = "leading_electron"   },
+    {name = "primary_softmax",       type = "reco_particle", selector = "leading_electron"   },
+]
+
+[[tree]]
+name = "variables_fidCut"
+sim_only = false
+mode = "reco"
+cut = [
+    { name = "fiducial_cut",     type = "reco" }
+]
+branch = [
+    {name = "neutrino_id",            type = "true"},
+    {name = "cc",                    type = "mctruth"},
+    {name = "pdg",                   type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "parent_pdg",            type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "interaction_type",      type = "mctruth"},
+    {name = "interaction_mode",      type = "mctruth"},
+    {name = "neutrino_energy",       type = "mctruth"}, #Needed for NuMI Flux calculation
+    {name = "category",              type = "true"},
+    {name = "visible_energy",        type = "both"},
+    {name = "fiducial",              type = "reco"},
+    {name = "containment",           type = "reco"},
+    {name = "flash_time",            type = "reco"},
+    {name = "flash_score",           type = "reco"},
+#    {name = "beam_costheta",         type = "reco"},
+    {name = "vertex_x",              type = "both"},
+    {name = "vertex_y",              type = "both"},
+    {name = "vertex_z",              type = "both"},
+    {name = "photon_multiplicity",   type = "reco", parameters = [ "@photon_threshold"   ]},
+    {name = "electron_multiplicity", type = "reco", parameters = [ "@electron_threshold" ]},
+    {name = "muon_multiplicity",     type = "reco", parameters = [ "@muon_threshold"     ]},
+    {name = "pion_multiplicity",     type = "reco", parameters = [ "@pion_threshold"     ]},
+    {name = "proton_multiplicity",   type = "reco", parameters = [ "@proton_threshold"   ]},
+    {name = "ke",                    type = "both_particle", selector = "leading_electron"   },
+    {name = "start_dedx",            type = "reco_particle", selector = "leading_electron"   },
+    {name = "start_straightness",    type = "reco_particle", selector = "leading_electron"   },
+    {name = "axial_spread",          type = "reco_particle", selector = "leading_electron"   },
+    {name = "directional_spread",    type = "reco_particle", selector = "leading_electron"   },
+    {name = "vertex_distance",       type = "reco_particle", selector = "leading_electron"   },
+    {name = "electron_softmax",      type = "reco_particle", selector = "leading_electron"   },
+    {name = "photon_softmax",        type = "reco_particle", selector = "leading_electron"   },
+    {name = "dpT",                   type = "both_particle", selector = "leading_electron"   },
+    {name = "polar_angle",           type = "both_particle", selector = "leading_electron"   },
+    {name = "energy",                type = "both_particle", selector = "leading_electron"   },
+    {name = "e_theta2",              type = "both_particle", selector = "leading_electron"   },
+    {name = "primary_classification",type = "both_particle", selector = "leading_electron"   },
+    {name = "primary_softmax",       type = "reco_particle", selector = "leading_electron"   },
+]
+
+[[tree]]
+name = "interactions"
+sim_only = false
+mode = "true"
+cut = [
+    {name = "neutrino", type = "true"},
+    {name = "fiducial_cut", type = "true"},
+    {name = "containment_cut", type = "true"},
+]
+branch = [
+    {name = "iou", type = "both"},
+    {name = "vertex_x", type = "both"},
+    {name = "vertex_y", type = "both"},
+    {name = "vertex_z", type = "both"},
+    {name = "fiducial", type = "reco"},
+    {name = "containment", type = "reco"},
+    {name = "flash_time", type = "reco"},
+    {name = "flash_total_pe", type = "reco"},
+    {name = "flash_hypothesis", type = "reco"},
+    {name = "visible_energy", type = "both"},
+    {name = "neutrino_energy", type = "mctruth"},
+    {name = "pdg", type = "mctruth"},
+    {name = "cc", type = "mctruth"},
+    {name = "interaction_mode", type = "mctruth"},
+]
+
+[[tree]]
+name = "events"
+sim_only = false
+mode = "event"
+cut = [
+    {name = "no_cut", type = "event"},
+]
+branch = [
+    {name = "nnu", type = "event"},
+    {name = "nintime", type = "event", parameters = [0.0, 1.6]},
+]
+
+[[category]] # 0 : Signal, fiducial neutrino events
+cuts = [
+    { name = "neutrino"        },
+    { name = "fiducial_cut"    },
+]
+
+[[category]] # 4 : Neutral current events, fiducial and contained
+cuts = [
+    { name = "neutrino"        },
+    { name = "!iscc"            },
+]
+
+[[category]] # 5 : Cosmic events
+cuts = [
+    { name = "!neutrino"        },
+]
+
+[[category]] # 6 : Other ?
+cuts = [
+]
+
+
+
+

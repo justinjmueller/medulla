@@ -1382,7 +1382,7 @@ def launch_jobsub(
     tag : str = 'develop',
     memory : int = 1800,
     disk : Optional[int] = None,
-    lifetime : str = '1h',
+    lifetime : str = '8h',
     verbose : bool = False,
     force : bool = False,
     jobs_per_process : int = 1,
@@ -1561,7 +1561,7 @@ def _launch_targets(
     if disk is not None:
         disk_flag = f'--disk={disk}GB'
     elif exp == 'sbnd':
-        disk_flag = '--disk=10GB'
+        disk_flag = '--disk=30GB'
     else:
         disk_flag = '--disk=25GB'
 
