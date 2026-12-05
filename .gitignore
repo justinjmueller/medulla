@@ -8,9 +8,13 @@
 *.cpython*
 *dev.*
 *.json
+*.db
+*.npz
 .DS_Store
 
 build/
+__pycache__/
+.pytest_cache/
 */CMakeFiles/*
 *.cmake
 Makefile
@@ -18,7 +22,3 @@ Makefile
 # Miscellaneous
 test_weight_reader
 MANIFEST.md
-*.db
-*.npz
-__pycache__/
-.pytest_cache/

@@ -377,6 +377,7 @@ PROCESS_START=$(now_s)
 # network, and slow compilation at shipping a prebuilt tarball instead.
 
 # Setup CVMFS area
+t0=$(now_s)
 source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh
 
 # Setup the required dependencies
