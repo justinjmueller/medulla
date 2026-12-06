@@ -1,26 +1,30 @@
 [samples]
+
 [samples.mc]
 key = "mc"
 exposure_type = "pot"
-trees = ['selectedNu','selectedCos']
+trees = ['selected']
 
-[samples.mcsignal]
+
+[samples.mc_selected_sys]
 key = "mc"
 exposure_type = "pot"
-trees = ['signal',]
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+
+[samples.mc_nonmatched]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
 
 [samples.offbeam]
 key = "offbeam"
-exposure_type = "pot"
-trees = ['selectedNu',]
+exposure_type = "livetime"
+override_category = -10
+trees = ['selected',]
 
 [samples.onbeam]
 key = "onbeam"
 exposure_type = "pot"
 override_category = -100
-trees = ['selectedNu',]
-
-[samples.intime]
-key = "intime"
-exposure_type = "livetime"
-trees = ['selectedCos',]
+trees = ['selected',]

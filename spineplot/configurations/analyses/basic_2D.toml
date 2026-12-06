@@ -1,0 +1,430 @@
+[[this_includes]]
+file = 'configurations/common/variables.toml'
+
+[[this_includes]]
+file = 'configurations/common/styles.toml'
+
+[[this_includes]]
+file = 'configurations/common/samples.toml'
+choose = {'samples' = ['mc','onbeam','offbeam']}
+
+[output]
+path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/2d_true_reco/zlinear'
+
+[analysis]
+ordinate_sample = 'onbeam'
+category_branch = 'true_cc'
+# In CAF mctruth, true_cc == 1 is CC and true_cc == 0 is NC:
+category_assignment = [[1], [0]]
+category_labels = ['CC', 'NC']
+category_colors = ['C0', 'C1']
+category_types = ['histogram', 'histogram']
+
+
+[[systematic_recipe]]
+name = 'stats'
+label = 'Stats'
+pattern = '(signal)_statistical$'
+
+
+########################################
+######## Event-Level Variables #########
+########################################
+
+[[figure]]
+name = '2d_visible_energy'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_visible_energy', 'yvariable' = 'true_visible_energy', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_vertex_x'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_vertex_x', 'yvariable' = 'true_vertex_x', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_vertex_y'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_vertex_y', 'yvariable' = 'true_vertex_y', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_vertex_z'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_vertex_z', 'yvariable' = 'true_vertex_z', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_containment'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_containment', 'yvariable' = 'true_containment', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_photon_multiplicity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_photon_multiplicity', 'yvariable' = 'true_photon_multiplicity', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_electron_multiplicity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_electron_multiplicity', 'yvariable' = 'true_electron_multiplicity', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_multiplicity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_multiplicity', 'yvariable' = 'true_muon_multiplicity', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pion_multiplicity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pion_multiplicity', 'yvariable' = 'true_pion_multiplicity', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_proton_multiplicity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_proton_multiplicity', 'yvariable' = 'true_proton_multiplicity', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+
+########################################
+######## TKI & 3D GKI Variables ########
+########################################
+
+[[figure]]
+name = '2d_dpT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dpT', 'yvariable' = 'true_dpT', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_dpL'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dpL', 'yvariable' = 'true_dpL', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_pn'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pn', 'yvariable' = 'true_pn', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_dphiT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dphiT', 'yvariable' = 'true_dphiT', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_dalphaT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dalphaT', 'yvariable' = 'true_dalphaT', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_dphi3D'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dphi3D', 'yvariable' = 'true_dphi3D', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_dalpha3D'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_dalpha3D', 'yvariable' = 'true_dalpha3D', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+
+########################################
+######## Pi0 & Photon Variables ########
+########################################
+
+# [[figure]]
+# name = '2d_pi0_momentum_mag'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_momentum_mag', 'yvariable' = 'true_pi0_momentum_mag', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_pi0_beam_costheta'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_beam_costheta', 'yvariable' = 'true_pi0_beam_costheta', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_pi0_opening_costheta'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_opening_costheta', 'yvariable' = 'true_pi0_opening_costheta', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pi0_leading_conv_dist'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_leading_conv_dist', 'yvariable' = 'true_pi0_leading_conv_dist', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pi0_subleading_conv_dist'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_subleading_conv_dist', 'yvariable' = 'true_pi0_subleading_conv_dist', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_pi0_leading_shower_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_leading_shower_ke', 'yvariable' = 'true_pi0_leading_shower_ke', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_pi0_subleading_shower_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_subleading_shower_ke', 'yvariable' = 'true_pi0_subleading_shower_ke', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pi0_leading_dirx'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_leading_dirx', 'yvariable' = 'true_pi0_leading_dirx', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pi0_leading_diry'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_leading_diry', 'yvariable' = 'true_pi0_leading_diry', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pi0_leading_dirz'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pi0_leading_dirz', 'yvariable' = 'true_pi0_leading_dirz', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+
+########################################
+######## Leading Muon Variables ########
+########################################
+
+[[figure]]
+name = '2d_muon_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_ke', 'yvariable' = 'true_muon_ke', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_azimuthal_angle'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_azimuthal_angle', 'yvariable' = 'true_muon_azimuthal_angle', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_muon_polar_angle'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_polar_angle', 'yvariable' = 'true_muon_polar_angle', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+[[figure]]
+name = '2d_muon_length'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.2, 5.6]
+artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_length', 'yvariable' = 'true_muon_length', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_containment'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_containment', 'yvariable' = 'true_leading_muon_containment', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_start_x'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_start_x', 'yvariable' = 'true_muon_start_x', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_start_y'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_start_y', 'yvariable' = 'true_muon_start_y', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_start_z'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_start_z', 'yvariable' = 'true_muon_start_z', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_end_x'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_end_x', 'yvariable' = 'true_muon_end_x', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_end_y'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_end_y', 'yvariable' = 'true_muon_end_y', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_muon_end_z'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_muon_end_z', 'yvariable' = 'true_muon_end_z', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_start_dir_x'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_start_dir_x', 'yvariable' = 'true_leading_muon_start_dir_x', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_start_dir_y'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_start_dir_y', 'yvariable' = 'true_leading_muon_start_dir_y', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_start_dir_z'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_start_dir_z', 'yvariable' = 'true_leading_muon_start_dir_z', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_end_dir_x'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_end_dir_x', 'yvariable' = 'true_leading_muon_end_dir_x', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_end_dir_y'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_end_dir_y', 'yvariable' = 'true_leading_muon_end_dir_y', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_end_dir_z'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_end_dir_z', 'yvariable' = 'true_leading_muon_end_dir_z', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_px'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_px', 'yvariable' = 'true_leading_muon_px', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_py'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_py', 'yvariable' = 'true_leading_muon_py', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_muon_pz'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_muon_pz', 'yvariable' = 'true_leading_muon_pz', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+
+########################################################
+######## Optional Interaction / Pion / Proton Pairs ####
+########################################################
+
+# [[figure]]
+# name = '2d_Q2'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_Q2', 'yvariable' = 'true_Q2', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_W'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_W', 'yvariable' = 'true_W', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_W_calosub'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_W_calosub', 'yvariable' = 'true_W_calosub', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_pion_ke'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_pion_ke', 'yvariable' = 'true_pion_ke', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_primary_pion_id'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_primary_pion_id', 'yvariable' = 'true_leading_primary_pion_id', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_leading_primary_pion_match_id'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_leading_primary_pion_match_id', 'yvariable' = 'true_leading_primary_pion_match_id', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]
+
+# [[figure]]
+# name = '2d_proton_ke'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [7.2, 5.6]
+# artists = [{'type' = 'SpineSpectra2D', 'xvariable' = 'reco_proton_ke', 'yvariable' = 'true_proton_ke', 'draw_kwargs' = {'show_option' = '2d', 'logz' = false, 'draw_identity' = true, 'draw_colorbar' = true}}]

@@ -38,9 +38,13 @@ output_pattern = "numuCC0pi1pi0_%e_%t_detvar#"
 
   [toml.enable.sbnd]
   keys = [
-    "sbnd_detvar_cv", "sbnd_detvar_dent",
-    # "sbnd_detvar_charge_scale",
-    # "sbnd_detvar_p5_gain", "sbnd_detvar_m5_gain",
-    "sbnd_detvar_smear15",
-    "sbnd_detvar_wiremod_xthetaxw", "sbnd_detvar_wiremod_yz",
+      # Detector variations, plus the CV they are compared against
+      "sbnd_ar23p_mc5e18", "sbnd_ar23p_mc1e20",
+      "sbnd_detvar_cv", "sbnd_detvar_newcv",
+      # DENT production
+      "sbnd_detvar_dent", "sbnd_detvar_newdent",
+      # SPINE modifier variations
+      "sbnd_detvar_charge_scale",
+      "sbnd_detvar_smear15",
+      "sbnd_detvar_mattmod_yz",
   ]
