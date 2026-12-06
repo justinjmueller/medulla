@@ -5,7 +5,7 @@ owners = ["rlazur"]
 experiments = ["sbnd"]
 
 [defaults]
-batch_size = 1
+batch_size = 50
 
 # Central value MC. The 'selected' tree has add_systematics = true, so
 # each job also writes the GENIE/flux universe weights for the selected
