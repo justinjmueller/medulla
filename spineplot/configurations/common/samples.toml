@@ -5,6 +5,7 @@ key = "mc"
 exposure_type = "pot"
 trees = ['selected']
 
+
 [samples.mc_selected_sys]
 key = "mc"
 exposure_type = "pot"

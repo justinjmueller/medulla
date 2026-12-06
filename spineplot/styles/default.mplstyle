@@ -5,7 +5,7 @@
 font.sans-serif:  Helvetica, Helvetica Neue, Nimbus Sans, Liberation Sans, Arial
 
 ## FIGURE
-figure.titlesize: 36
+figure.titlesize: 30
 figure.constrained_layout.use: True
 figure.facecolor: white
 
@@ -15,7 +15,16 @@ axes.linewidth: 1.0
 axes.labelsize: xx-large
 axes.titlesize: 36
 # adding an additional padding, tuned based on an example plot and giving room for the preliminary/POT labels, etc.
-axes.titlepad: 24
+axes.titlepad: 27
+
+# Switch to scientific notation outside 10^-3 to 10^4 (default is -5, 6)
+axes.formatter.limits: -3, 1
+
+# Render scientific notation/offsets with mathtext (e.g., x10^4)
+axes.formatter.use_mathtext: True
+
+# Use an offset when it saves at least 3 digits (default is 4)
+axes.formatter.offset_threshold: 3
 
 ## PATCHES
 # DUNE claims histograms are patches
@@ -45,15 +54,18 @@ grid.linestyle: --
 grid.linewidth: 0.5
 
 ## LEGEND
-legend.fontsize: 12
+legend.fontsize: 11
 legend.frameon: False
+legend.columnspacing: 0.6
+legend.handlelength: 1.25
+legend.handletextpad: 0.4
 
 ## LINES
 lines.linewidth: 2
 
 ## COLORS
-#                                  Black     Blue      Orange   Greenish  Sky blue  Vermilion Purplish
-axes.prop_cycle: cycler('color', ['000000', '0072B2', 'E69F00', '009E73', '56B4E9', 'D55E00', 'CC79A7', ])
+axes.prop_cycle: cycler('color', ['009E73', 'D55E00', 'gold', '0072B2', 'E69F00', 'CC79A7', '56B4E9', 'F0E442',])
+# axes.prop_cycle: cycler('color', ['009E73', '56B4E9', 'E69F00', '0072B2', 'D55E00', 'CC79A7', '7F7F7F', ])
 
 # Cividis is Colo(u)r Vision Deficiency friendly
 image.cmap: cividis

@@ -40,3 +40,4 @@ spineplot/configurations/common/samples.toml
 spineplot/configurations/common/styles.toml
 spineplot/configurations/common/variables.toml
 batch/sys_template.toml
+project.db

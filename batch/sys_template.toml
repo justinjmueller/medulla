@@ -60,11 +60,11 @@ name = 'reco_dpL'
 bins = [25, 0, 3]
 
 [[sysvar]]
-name = "dalpha_3D"
+name = "dalpha3D"
 bins = [25, 0, 3]
 
 [[sysvar]]
-name = "dphi_3D"
+name = "dphi3D"
 bins = [25, 0, 3]
 
 [[sysvar]]
@@ -91,6 +91,17 @@ bins = [25, 0, 3]
 name = 'reco_leading_muon_start_dir_z'
 bins = [25, 0, 3]
 
+[[sysvar]]
+name = 'reco_leading_muon_px'
+bins = [25, 0, 3]
+
+[[sysvar]]
+name = 'reco_leading_muon_py'
+bins = [25, 0, 3]
+
+[[sysvar]]
+name = 'reco_leading_muon_pz'
+bins = [25, 0, 3]
 
 [[sys]]
 name = "GENIEReWeight_SBN_v1_multisigma_ZExpA1CCQE"

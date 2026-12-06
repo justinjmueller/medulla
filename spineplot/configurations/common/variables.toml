@@ -1,212 +1,906 @@
+##############################################
+# Common variable definitions for spineplot
+# Aligned with the full numuCC0pi1pi0 selection (all.toml)
+##############################################
+
 [variables]
 
-[variables.reco_leading_muon_containment]
-key = "reco_leading_muon_containment"
+########################################
+######## Truth Selection Cuts ##########
+########################################
+
+[variables.true_fiducial_cut]
+key = "true_fiducial_cut"
 range = [-0.5, 1.5]
 nbins = 2
-xlabel = "Reconstructed Muon Containment"
+xlabel = "True Fiducial Volume Cut"
+
+[variables.true_fiducialize_cathode]
+key = "true_fiducialize_cathode"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Cathode Fiducial Cut"
+
+[variables.true_veto_sbnd_highy_highz]
+key = "true_veto_sbnd_highy_highz"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True SBND High-Y/High-Z Veto"
+
+[variables.true_single_muon]
+key = "true_single_muon"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Single Muon Cut"
+
+[variables.true_no_charged_pions]
+key = "true_no_charged_pions"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Zero Charged Pions Cut"
+
+[variables.true_two_photons]
+key = "true_two_photons"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Two-Photon Cut"
+
+[variables.true_valid_pi0_mass_cut]
+key = "true_valid_pi0_mass_cut"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = 'True Valid $\pi^0$ Mass Cut'
+
+########################################
+######## MC Truth Interaction Info #####
+########################################
+
+[variables.true_neutrino_id]
+key = "true_neutrino_id"
+range = [-1.5, 10.5]
+nbins = 12
+xlabel = "True Neutrino ID"
+
+[variables.true_pdg]
+key = "true_pdg"
+range = [-16.5, 16.5]
+nbins = 33
+xlabel = "True Neutrino PDG Code"
+
+[variables.true_baseline]
+key = "true_baseline"
+range = [70.0, 140.0]
+nbins = 35
+xlabel = "True Neutrino Baseline [m]"
+
+[variables.true_cc]
+key = "true_cc"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True CC/NC Flag (1 = CC, 0 = NC)"
+
+[variables.true_neutrino_energy]
+key = "true_neutrino_energy"
+range = [0.0, 4.0]
+nbins = 25
+xlabel = 'True Neutrino Energy $E_\nu$ [GeV]'
+
+[variables.true_interaction_type]
+key = "true_interaction_type"
+range = [1000.0, 1100.0]
+nbins = 25
+xlabel = "True GENIE Interaction Type"
+
+[variables.true_category]
+key = "true_category"
+range = [-0.5, 6.5]
+nbins = 7
+xlabel = "Truth Interaction Category"
+
+########################################
+######## Event-Level Variables #########
+########################################
+
+[variables.reco_visible_energy]
+key = "reco_visible_energy"
+range = [0.0, 3.5]
+nbins = 25
+xlabel = "Reco. Visible Energy [GeV]"
+
+[variables.true_visible_energy]
+key = "true_visible_energy"
+range = [0.0, 3.5]
+nbins = 25
+xlabel = "True Visible Energy [GeV]"
 
 [variables.reco_vertex_x]
 key = "reco_vertex_x"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
 xlabel = "Reco. Vertex X Position [cm]"
 
 [variables.true_vertex_x]
 key = "true_vertex_x"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
 xlabel = "True Vertex X Position [cm]"
 
 [variables.reco_vertex_y]
 key = "reco_vertex_y"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
 xlabel = "Reco. Vertex Y Position [cm]"
 
 [variables.true_vertex_y]
 key = "true_vertex_y"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
 xlabel = "True Vertex Y Position [cm]"
 
 [variables.reco_vertex_z]
 key = "reco_vertex_z"
-range = [-100, 550]
+range = [-20.0, 520.0]
 nbins = 30
 xlabel = "Reco. Vertex Z Position [cm]"
 
 [variables.true_vertex_z]
 key = "true_vertex_z"
-range = [-100, 550]
+range = [-20.0, 520.0]
 nbins = 30
 xlabel = "True Vertex Z Position [cm]"
 
-[variables.true_visible_energy]
-key = "true_visible_energy"
-range = [0, 3]
-nbins = 25
-xlabel = "True Visible Energy [GeV]"
+[variables.reco_containment]
+key = "reco_containment"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "Reco. Interaction Containment"
 
-[variables.reco_visible_energy]
-key = "reco_visible_energy"
-range = [0, 3]
-nbins = 25
-xlabel = "Reconstructed Visible Energy [GeV]"
+[variables.true_containment]
+key = "true_containment"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Interaction Containment"
 
-[variables.reco_pi0_mass]
-key = "reco_bivar_pi0_photon_pair_pi0_invariant_mass"
-range = [0, 400]
-nbins = 25
-xlabel = 'Reconstructed $\pi^0$ Mass [GeV]'
+[variables.reco_photon_multiplicity]
+key = "reco_photon_multiplicity"
+range = [-0.5, 6.5]
+nbins = 7
+xlabel = "Reco. Photon Multiplicity"
 
-[variables.reco_pi0_opening_costheta]
-key = "reco_bivar_pi0_photon_pair_pi0_opening_costheta"
-range = [0.0, 1.0]
-nbins = 25
-xlabel = 'Reconstructed $\pi^0$ Opening cos($\theta$)'
+[variables.true_photon_multiplicity]
+key = "true_photon_multiplicity"
+range = [-0.5, 6.5]
+nbins = 7
+xlabel = "True Photon Multiplicity"
 
-[variables.reco_pi0_leading_shower_ke]
-key = "reco_bivar_pi0_photon_pair_leading_ke"
-range = [0.0, 1.0]
-nbins = 25
-xlabel = 'Reconstructed Leading E$_\gamma$ [GeV]'
+[variables.reco_electron_multiplicity]
+key = "reco_electron_multiplicity"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "Reco. Electron Multiplicity"
 
-[variables.reco_pi0_subleading_shower_ke]
-key = "reco_bivar_pi0_photon_pair_subleading_ke"
-range = [0.0, 0.5]
-nbins = 25
-xlabel = 'Reconstructed Subleading E$_\gamma$ [GeV]'
+[variables.true_electron_multiplicity]
+key = "true_electron_multiplicity"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "True Electron Multiplicity"
 
-[variables.true_dpT]
-key = "true_dpT"
-range = [0, 1200]
+[variables.reco_muon_multiplicity]
+key = "reco_muon_multiplicity"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "Reco. Muon Multiplicity"
+
+[variables.true_muon_multiplicity]
+key = "true_muon_multiplicity"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "True Muon Multiplicity"
+
+[variables.reco_pion_multiplicity]
+key = "reco_pion_multiplicity"
+range = [-0.5, 5.5]
+nbins = 6
+xlabel = 'Reco. $\pi^\pm$ Multiplicity'
+
+[variables.true_pion_multiplicity]
+key = "true_pion_multiplicity"
+range = [-0.5, 5.5]
+nbins = 6
+xlabel = 'True $\pi^\pm$ Multiplicity'
+
+[variables.reco_proton_multiplicity]
+key = "reco_proton_multiplicity"
+range = [-0.5, 8.5]
+nbins = 9
+xlabel = "Reco. Proton Multiplicity"
+
+[variables.true_proton_multiplicity]
+key = "true_proton_multiplicity"
+range = [-0.5, 8.5]
+nbins = 9
+xlabel = "True Proton Multiplicity"
+
+########################################
+######## Interaction Variables #########
+########################################
+
+[variables.reco_Q2]
+key = "reco_Q2"
+range = [0.0, 2.5]
 nbins = 25
-xlabel = 'True $\delta p_T$ [MeV/c]'
+xlabel = 'Reco. $Q^2$ [GeV$^2$]'
+
+[variables.true_Q2]
+key = "true_Q2"
+range = [0.0, 2.5]
+nbins = 25
+xlabel = 'True $Q^2$ [GeV$^2$]'
+
+[variables.reco_W]
+key = "reco_W"
+range = [0.9, 2.5]
+nbins = 25
+xlabel = 'Reco. $W$ [GeV]'
+
+[variables.true_W]
+key = "true_W"
+range = [0.9, 2.5]
+nbins = 25
+xlabel = 'True $W$ [GeV]'
+
+[variables.reco_W_calosub]
+key = "reco_W_calosub"
+range = [0.9, 2.5]
+nbins = 25
+xlabel = 'Reco. $W_{\mathrm{calosub}}$ [GeV]'
+
+[variables.true_W_calosub]
+key = "true_W_calosub"
+range = [0.9, 2.5]
+nbins = 25
+xlabel = 'True $W_{\mathrm{calosub}}$ [GeV]'
+
+########################################
+######## TKI & 3D GKI Variables ########
+########################################
 
 [variables.reco_dpT]
 key = "reco_dpT"
-range = [0,1200]
+range = [0.0, 1200.0]
 nbins = 25
-xlabel = 'Reconstructed $\delta p_T$ [MeV/c]'
+xlabel = 'Reco. $\delta p_T$ [MeV/$c$]'
 
-[variables.true_dpL]
-key = "true_dpL"
-range = [0,800]
+[variables.true_dpT]
+key = "true_dpT"
+range = [0.0, 1200.0]
 nbins = 25
-xlabel = 'True $\delta p_L$ [MeV/c]'
+xlabel = 'True $\delta p_T$ [MeV/$c$]'
 
 [variables.reco_dpL]
 key = "reco_dpL"
-range = [-3000,600]
+range = [-1500.0, 600.0]
 nbins = 25
-xlabel = 'Reconstructed $\delta p_L$ [MeV/c]'
+xlabel = 'Reco. $\delta p_L$ [MeV/$c$]'
 
-[variables.true_pn]
-key = "true_pn"
-range = [0,3000]
+[variables.true_dpL]
+key = "true_dpL"
+range = [-1500.0, 600.0]
 nbins = 25
-xlabel = 'True $p_n$ [MeV/c]'
+xlabel = 'True $\delta p_L$ [MeV/$c$]'
 
 [variables.reco_pn]
 key = "reco_pn"
-range = [0,3000]
+range = [0.0, 1600.0]
 nbins = 25
-xlabel = 'Reconstructed $p_n$ [MeV/c]'
+xlabel = 'Reco. $p_n$ [MeV/$c$]'
 
-[variables.true_dphiT]
-key = "true_dphiT"
-range = [0.0, 3.1415]
+[variables.true_pn]
+key = "true_pn"
+range = [0.0, 1600.0]
 nbins = 25
-xlabel = 'True $\delta\phi_T$ [Rad.]'
+xlabel = 'True $p_n$ [MeV/$c$]'
 
 [variables.reco_dphiT]
 key = "reco_dphiT"
-range = [0.0, 3.1415]
+range = [0.0, 3.14159]
 nbins = 25
-xlabel = 'Reconstructed $\delta\phi_T$ [Rad.]'
+xlabel = 'Reco. $\delta\phi_T$ [rad]'
 
-[variables.true_dalphaT]
-key = "true_dalphaT"
-range = [0.0, 3.1415]
+[variables.true_dphiT]
+key = "true_dphiT"
+range = [0.0, 3.14159]
 nbins = 25
-xlabel = 'True $\delta\alpha_T$ [Rad.]'
+xlabel = 'True $\delta\phi_T$ [rad]'
 
 [variables.reco_dalphaT]
 key = "reco_dalphaT"
-range = [0.0, 3.1415]
+range = [0.0, 3.14159]
 nbins = 25
-xlabel = 'Reconstructed $\delta\alpha_T$ [Rad.]'
+xlabel = 'Reco. $\delta\alpha_T$ [rad]'
+
+[variables.true_dalphaT]
+key = "true_dalphaT"
+range = [0.0, 3.14159]
+nbins = 25
+xlabel = 'True $\delta\alpha_T$ [rad]'
+
+[variables.reco_dphi3D]
+key = "reco_dphi3D"
+range = [0.0, 3.14159]
+nbins = 25
+xlabel = 'Reco. $\delta\phi_{3\mathrm{D}}$ [rad]'
+
+[variables.true_dphi3D]
+key = "true_dphi3D"
+range = [0.0, 3.14159]
+nbins = 25
+xlabel = 'True $\delta\phi_{3\mathrm{D}}$ [rad]'
+
+[variables.reco_dalpha3D]
+key = "reco_dalpha3D"
+range = [0.0, 3.14159]
+nbins = 25
+xlabel = 'Reco. $\delta\alpha_{3\mathrm{D}}$ [rad]'
+
+[variables.true_dalpha3D]
+key = "true_dalpha3D"
+range = [0.0, 3.14159]
+nbins = 25
+xlabel = 'True $\delta\alpha_{3\mathrm{D}}$ [rad]'
+
+########################################
+######## Pi0 Variables #################
+########################################
+
+[variables.reco_pi0_mass]
+key = "reco_bivar_pi0_photon_pair_pi0_invariant_mass"
+range = [0.0, 400.0]
+nbins = 25
+xlabel = 'Reco. $m_{\gamma\gamma}$ [MeV/$c^2$]'
+
+[variables.reco_pi0_momentum_mag]
+key = "reco_bivar_pi0_photon_pair_pi0_momentum_mag"
+range = [0.0, 1.5]
+nbins = 25
+xlabel = 'Reco. $p_{\pi^0}$ [GeV/$c$]'
+
+[variables.true_pi0_momentum_mag]
+key = "true_bivar_pi0_photon_pair_pi0_momentum_mag"
+range = [0.0, 1.5]
+nbins = 25
+xlabel = 'True $p_{\pi^0}$ [GeV/$c$]'
+
+[variables.reco_pi0_beam_costheta]
+key = "reco_bivar_pi0_photon_pair_pi0_beam_costheta"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = 'Reco. $\pi^0$ $\cos\theta_{\mathrm{beam}}$'
+
+[variables.true_pi0_beam_costheta]
+key = "true_bivar_pi0_photon_pair_pi0_beam_costheta"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = 'True $\pi^0$ $\cos\theta_{\mathrm{beam}}$'
+
+[variables.reco_pi0_opening_costheta]
+key = "reco_bivar_pi0_photon_pair_pi0_opening_costheta"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = 'Reco. $\pi^0$ Opening $\cos\theta_{\gamma\gamma}$'
+
+[variables.true_pi0_opening_costheta]
+key = "true_bivar_pi0_photon_pair_pi0_opening_costheta"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = 'True $\pi^0$ Opening $\cos\theta_{\gamma\gamma}$'
+
+[variables.reco_pi0_leading_conv_dist]
+key = "reco_bivar_pi0_photon_pair_leading_conv_dist"
+range = [0.0, 100.0]
+nbins = 25
+xlabel = "Reco. Leading Photon Conv. Distance [cm]"
+
+[variables.true_pi0_leading_conv_dist]
+key = "true_bivar_pi0_photon_pair_leading_conv_dist"
+range = [0.0, 100.0]
+nbins = 25
+xlabel = "True Leading Photon Conv. Distance [cm]"
+
+[variables.reco_pi0_subleading_conv_dist]
+key = "reco_bivar_pi0_photon_pair_subleading_conv_dist"
+range = [0.0, 100.0]
+nbins = 25
+xlabel = "Reco. Subleading Photon Conv. Distance [cm]"
+
+[variables.true_pi0_subleading_conv_dist]
+key = "true_bivar_pi0_photon_pair_subleading_conv_dist"
+range = [0.0, 100.0]
+nbins = 25
+xlabel = "True Subleading Photon Conv. Distance [cm]"
+
+[variables.reco_pi0_leading_shower_ke]
+key = "reco_bivar_pi0_photon_pair_leading_ke"
+range = [0.0, 0.8]
+nbins = 25
+xlabel = 'Reco. Leading $E_\gamma$ [GeV]'
+
+[variables.true_pi0_leading_shower_ke]
+key = "true_bivar_pi0_photon_pair_leading_ke"
+range = [0.0, 0.8]
+nbins = 25
+xlabel = 'True Leading $E_\gamma$ [GeV]'
+
+[variables.reco_pi0_subleading_shower_ke]
+key = "reco_bivar_pi0_photon_pair_subleading_ke"
+range = [0.0, 0.4]
+nbins = 25
+xlabel = 'Reco. Subleading $E_\gamma$ [GeV]'
+
+[variables.true_pi0_subleading_shower_ke]
+key = "true_bivar_pi0_photon_pair_subleading_ke"
+range = [0.0, 0.4]
+nbins = 25
+xlabel = 'True Subleading $E_\gamma$ [GeV]'
+
+[variables.reco_pi0_leading_dirx]
+key = "reco_bivar_pi0_photon_pair_leading_dirx"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Leading Photon Direction X"
+
+[variables.true_pi0_leading_dirx]
+key = "true_bivar_pi0_photon_pair_leading_dirx"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Leading Photon Direction X"
+
+[variables.reco_pi0_leading_diry]
+key = "reco_bivar_pi0_photon_pair_leading_diry"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Leading Photon Direction Y"
+
+[variables.true_pi0_leading_diry]
+key = "true_bivar_pi0_photon_pair_leading_diry"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Leading Photon Direction Y"
+
+[variables.reco_pi0_leading_dirz]
+key = "reco_bivar_pi0_photon_pair_leading_dirz"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Leading Photon Direction Z"
+
+[variables.true_pi0_leading_dirz]
+key = "true_bivar_pi0_photon_pair_leading_dirz"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Leading Photon Direction Z"
+
+########################################
+######## Leading Muon Variables ########
+########################################
 
 [variables.reco_muon_ke]
 key = "reco_leading_muon_ke"
-range = [0, 3000]
+range = [0.0, 2500.0]
 nbins = 25
-xlabel = 'Reconstructed Muon Kinetic Energy [MeV]'
+xlabel = 'Reco. Muon Kinetic Energy $T_\mu$ [MeV]'
 
-[variables.reco_muon_length]
-key = "reco_leading_muon_length"
-range = [0, 500]
+[variables.true_muon_ke]
+key = "true_leading_muon_ke"
+range = [0.0, 2500.0]
 nbins = 25
-xlabel = 'Reconstructed Muon Length [cm]'
+xlabel = 'True Muon Kinetic Energy $T_\mu$ [MeV]'
+
+[variables.reco_muon_azimuthal_angle]
+key = "reco_leading_muon_azimuthal_angle"
+range = [-3.14159, 3.14159]
+nbins = 25
+xlabel = "Reco. Muon Azimuthal Angle [rad]"
+
+[variables.true_muon_azimuthal_angle]
+key = "true_leading_muon_azimuthal_angle"
+range = [-3.14159, 3.14159]
+nbins = 25
+xlabel = "True Muon Azimuthal Angle [rad]"
 
 [variables.reco_muon_polar_angle]
 key = "reco_leading_muon_polar_angle"
-range = [0.0, 3.1415]
+range = [0.0, 3.14159]
 nbins = 25
-xlabel = 'Reconstructed Muon Polar Angle [Rad.]'
+xlabel = "Reco. Muon Polar Angle [rad]"
 
-[variables.reco_leading_muon_start_dir_x]
-key = "reco_leading_muon_start_dir_x"
-range = [-1, 1] 
+[variables.true_muon_polar_angle]
+key = "true_leading_muon_polar_angle"
+range = [0.0, 3.14159]
 nbins = 25
-xlabel = 'Reconstructed Muon Start Direction X'
+xlabel = "True Muon Polar Angle [rad]"
 
-[variables.reco_leading_muon_start_dir_y]
-key = "reco_leading_muon_start_dir_y"
-range = [-1, 1]
+[variables.reco_muon_length]
+key = "reco_leading_muon_length"
+range = [0.0, 500.0]
 nbins = 25
-xlabel = 'Reconstructed Muon Start Direction Y'
+xlabel = "Reco. Muon Length [cm]"
 
-[variables.reco_leading_muon_start_dir_z]
-key = "reco_leading_muon_start_dir_z"
-range = [-1, 1]
+[variables.true_muon_length]
+key = "true_leading_muon_length"
+range = [0.0, 500.0]
 nbins = 25
-xlabel = 'Reconstructed Muon Start Direction Z'
+xlabel = "True Muon Length [cm]"
 
+[variables.reco_leading_muon_primary_softmax]
+key = "reco_leading_muon_primary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Muon Primary Softmax Score"
+
+[variables.reco_leading_muon_secondary_softmax]
+key = "reco_leading_muon_secondary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Muon Secondary Softmax Score"
+
+[variables.reco_leading_muon_muon_softmax]
+key = "reco_leading_muon_muon_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading Muon $\mu$ Softmax Score'
+
+[variables.reco_leading_muon_pion_softmax]
+key = "reco_leading_muon_pion_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading Muon $\pi^\pm$ Softmax Score'
+
+[variables.reco_leading_muon_proton_softmax]
+key = "reco_leading_muon_proton_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Muon Proton Softmax Score"
+
+[variables.reco_leading_muon_mip_softmax]
+key = "reco_leading_muon_mip_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Muon MIP Softmax Score"
+
+[variables.reco_leading_muon_hadron_softmax]
+key = "reco_leading_muon_hadron_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Muon Hadron Softmax Score"
+
+[variables.reco_leading_muon_containment]
+key = "reco_leading_muon_containment"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "Reco. Muon Containment"
+
+[variables.true_leading_muon_containment]
+key = "true_leading_muon_containment"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True Muon Containment"
+
+[variables.reco_muon_start_x]
+key = "reco_leading_muon_start_x"
+range = [-220.0, 220.0]
+nbins = 30
+xlabel = 'Reco. $\mu$ Start X [cm]'
+
+[variables.true_muon_start_x]
+key = "true_leading_muon_start_x"
+range = [-220.0, 220.0]
+nbins = 30
+xlabel = 'True $\mu$ Start X [cm]'
+
+[variables.reco_muon_start_y]
+key = "reco_leading_muon_start_y"
+range = [-220.0, 220.0]
+nbins = 30
+xlabel = 'Reco. $\mu$ Start Y [cm]'
+
+[variables.true_muon_start_y]
+key = "true_leading_muon_start_y"
+range = [-220.0, 220.0]
+nbins = 30
+xlabel = 'True $\mu$ Start Y [cm]'
+
+[variables.reco_muon_start_z]
+key = "reco_leading_muon_start_z"
+range = [-20.0, 520.0]
+nbins = 30
+xlabel = 'Reco. $\mu$ Start Z [cm]'
+
+[variables.true_muon_start_z]
+key = "true_leading_muon_start_z"
+range = [-20.0, 520.0]
+nbins = 30
+xlabel = 'True $\mu$ Start Z [cm]'
 
 [variables.reco_muon_end_x]
 key = "reco_leading_muon_end_x"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
-xlabel = "Reco. $\\mu^-$ End X [cm]"
+xlabel = 'Reco. $\mu$ End X [cm]'
 
 [variables.true_muon_end_x]
 key = "true_leading_muon_end_x"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
-xlabel = "True $\\mu^-$ End X [cm]"
+xlabel = 'True $\mu$ End X [cm]'
 
 [variables.reco_muon_end_y]
 key = "reco_leading_muon_end_y"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
-xlabel = "Reco. $\\mu^-$ End Y [cm]"
+xlabel = 'Reco. $\mu$ End Y [cm]'
 
 [variables.true_muon_end_y]
 key = "true_leading_muon_end_y"
-range = [-300, 300]
+range = [-220.0, 220.0]
 nbins = 30
-xlabel = "True $\\mu^-$ End Y [cm]"
+xlabel = 'True $\mu$ End Y [cm]'
 
 [variables.reco_muon_end_z]
 key = "reco_leading_muon_end_z"
-range = [-100, 550]
+range = [-20.0, 520.0]
 nbins = 30
-xlabel = "Reco. $\\mu^-$ End Z [cm]"
+xlabel = 'Reco. $\mu$ End Z [cm]'
 
 [variables.true_muon_end_z]
 key = "true_leading_muon_end_z"
-range = [-100, 550]
+range = [-20.0, 520.0]
 nbins = 30
-xlabel = "True $\\mu^-$ End Z [cm]"
+xlabel = 'True $\mu$ End Z [cm]'
+
+[variables.reco_leading_muon_start_dir_x]
+key = "reco_leading_muon_start_dir_x"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon Start Direction X"
+
+[variables.true_leading_muon_start_dir_x]
+key = "true_leading_muon_start_dir_x"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon Start Direction X"
+
+[variables.reco_leading_muon_start_dir_y]
+key = "reco_leading_muon_start_dir_y"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon Start Direction Y"
+
+[variables.true_leading_muon_start_dir_y]
+key = "true_leading_muon_start_dir_y"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon Start Direction Y"
+
+[variables.reco_leading_muon_start_dir_z]
+key = "reco_leading_muon_start_dir_z"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon Start Direction Z"
+
+[variables.true_leading_muon_start_dir_z]
+key = "true_leading_muon_start_dir_z"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon Start Direction Z"
+
+[variables.reco_leading_muon_end_dir_x]
+key = "reco_leading_muon_end_dir_x"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon End Direction X"
+
+[variables.true_leading_muon_end_dir_x]
+key = "true_leading_muon_end_dir_x"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon End Direction X"
+
+[variables.reco_leading_muon_end_dir_y]
+key = "reco_leading_muon_end_dir_y"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon End Direction Y"
+
+[variables.true_leading_muon_end_dir_y]
+key = "true_leading_muon_end_dir_y"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon End Direction Y"
+
+[variables.reco_leading_muon_end_dir_z]
+key = "reco_leading_muon_end_dir_z"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "Reco. Muon End Direction Z"
+
+[variables.true_leading_muon_end_dir_z]
+key = "true_leading_muon_end_dir_z"
+range = [-1.0, 1.0]
+nbins = 25
+xlabel = "True Muon End Direction Z"
+
+[variables.reco_leading_muon_px]
+key = "reco_leading_muon_px"
+range = [-1500.0, 1500.0]
+nbins = 25
+xlabel = 'Reco. Muon $p_x$ [MeV/$c$]'
+
+[variables.true_leading_muon_px]
+key = "true_leading_muon_px"
+range = [-1500.0, 1500.0]
+nbins = 25
+xlabel = 'True Muon $p_x$ [MeV/$c$]'
+
+[variables.reco_leading_muon_py]
+key = "reco_leading_muon_py"
+range = [-1500.0, 1500.0]
+nbins = 25
+xlabel = 'Reco. Muon $p_y$ [MeV/$c$]'
+
+[variables.true_leading_muon_py]
+key = "true_leading_muon_py"
+range = [-1500.0, 1500.0]
+nbins = 25
+xlabel = 'True Muon $p_y$ [MeV/$c$]'
+
+[variables.reco_leading_muon_pz]
+key = "reco_leading_muon_pz"
+range = [-500.0, 2500.0]
+nbins = 25
+xlabel = 'Reco. Muon $p_z$ [MeV/$c$]'
+
+[variables.true_leading_muon_pz]
+key = "true_leading_muon_pz"
+range = [-500.0, 2500.0]
+nbins = 25
+xlabel = 'True Muon $p_z$ [MeV/$c$]'
+
+################################################
+######## Leading Primary Pion Observables ######
+################################################
+
+[variables.reco_pion_ke]
+key = "reco_leading_primary_pion_ke"
+range = [0.0, 1000.0]
+nbins = 25
+xlabel = 'Reco. Leading $\pi^\pm$ Kinetic Energy [MeV]'
+
+[variables.true_pion_ke]
+key = "true_leading_primary_pion_ke"
+range = [0.0, 1000.0]
+nbins = 25
+xlabel = 'True Leading $\pi^\pm$ Kinetic Energy [MeV]'
+
+[variables.reco_leading_primary_pion_primary_softmax]
+key = "reco_leading_primary_pion_primary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ Primary Softmax Score'
+
+[variables.reco_leading_primary_pion_secondary_softmax]
+key = "reco_leading_primary_pion_secondary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ Secondary Softmax Score'
+
+[variables.reco_leading_primary_pion_muon_softmax]
+key = "reco_leading_primary_pion_muon_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ $\mu$ Softmax Score'
+
+[variables.reco_leading_primary_pion_pion_softmax]
+key = "reco_leading_primary_pion_pion_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ $\pi^\pm$ Softmax Score'
+
+[variables.reco_leading_primary_pion_proton_softmax]
+key = "reco_leading_primary_pion_proton_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ Proton Softmax Score'
+
+[variables.reco_leading_primary_pion_mip_softmax]
+key = "reco_leading_primary_pion_mip_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ MIP Softmax Score'
+
+[variables.reco_leading_primary_pion_hadron_softmax]
+key = "reco_leading_primary_pion_hadron_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading $\pi^\pm$ Hadron Softmax Score'
+
+[variables.reco_leading_primary_pion_id]
+key = "reco_leading_primary_pion_id"
+range = [-0.5, 29.5]
+nbins = 30
+xlabel = 'Reco. Leading $\pi^\pm$ Particle ID'
+
+[variables.true_leading_primary_pion_id]
+key = "true_leading_primary_pion_id"
+range = [-0.5, 29.5]
+nbins = 30
+xlabel = 'True Leading $\pi^\pm$ Particle ID'
+
+[variables.reco_leading_primary_pion_match_id]
+key = "reco_leading_primary_pion_match_id"
+range = [-1.5, 29.5]
+nbins = 31
+xlabel = 'Reco. Leading $\pi^\pm$ Matched Particle ID'
+
+[variables.true_leading_primary_pion_match_id]
+key = "true_leading_primary_pion_match_id"
+range = [-1.5, 29.5]
+nbins = 31
+xlabel = 'True Leading $\pi^\pm$ Matched Particle ID'
+
+########################################
+######## Leading Proton Observables ####
+########################################
+
+[variables.reco_proton_ke]
+key = "reco_leading_proton_ke"
+range = [0.0, 1000.0]
+nbins = 25
+xlabel = "Reco. Leading Proton Kinetic Energy [MeV]"
+
+[variables.true_proton_ke]
+key = "true_leading_proton_ke"
+range = [0.0, 1000.0]
+nbins = 25
+xlabel = "True Leading Proton Kinetic Energy [MeV]"
+
+[variables.reco_leading_proton_primary_softmax]
+key = "reco_leading_proton_primary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Proton Primary Softmax Score"
+
+[variables.reco_leading_proton_secondary_softmax]
+key = "reco_leading_proton_secondary_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Proton Secondary Softmax Score"
+
+[variables.reco_leading_proton_muon_softmax]
+key = "reco_leading_proton_muon_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading Proton $\mu$ Softmax Score'
+
+[variables.reco_leading_proton_pion_softmax]
+key = "reco_leading_proton_pion_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = 'Leading Proton $\pi^\pm$ Softmax Score'
+
+[variables.reco_leading_proton_proton_softmax]
+key = "reco_leading_proton_proton_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Proton Proton Softmax Score"
+
+[variables.reco_leading_proton_mip_softmax]
+key = "reco_leading_proton_mip_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Proton MIP Softmax Score"
+
+[variables.reco_leading_proton_hadron_softmax]
+key = "reco_leading_proton_hadron_softmax"
+range = [0.0, 1.0]
+nbins = 25
+xlabel = "Leading Proton Hadron Softmax Score"

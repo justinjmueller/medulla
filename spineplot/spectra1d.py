@@ -153,9 +153,9 @@ class SpineSpectra1D(SpineSpectra):
             self._binedges[self._categories[category]] = h[1]
 
     def draw(self, ax, style, show_component_number=False,
-             show_component_percentage=False, invert_stack_order=False,
-             fit_type=None, logx=False, logy=False, normalize=False,
-             draw_error=None) -> None:
+             show_component_percentage=True, invert_stack_order=True,
+             fit_type=None, logx=False, logy=False, normalize=True,
+             draw_error=None, legend_kwargs=None) -> None:
         """
         Plots the data for the SpineSpectra1D object.
 
@@ -180,6 +180,7 @@ class SpineSpectra1D(SpineSpectra):
             The type of fit to perform on the data. The default is
             None, which will not perform any fit. The options are:
                 'crystal_ball' - Perform a Crystal Ball fit on the data.
+                'double_crystal_ball' - Perform a Double-Sided Crystal Ball fit on the data.
                 'gaussian'     - Perform a Gaussian fit on the data.
         logx : bool
             A flag to indicate if the x-axis should be logarithmic.
@@ -199,7 +200,10 @@ class SpineSpectra1D(SpineSpectra):
         None.
         """
         ax.set_xlabel(self._variable._xlabel if self._xtitle is None else self._xtitle)
-        ax.set_ylabel('Candidates')
+        if normalize:
+            ax.set_ylabel('Candidates (Area Normalized)')
+        else:
+            ax.set_ylabel('Candidates')
         ax.set_xlim(*self._variable._range if self._xrange is None else self._xrange)
         ax.set_title(self._title)
 
@@ -221,12 +225,15 @@ class SpineSpectra1D(SpineSpectra):
 
             if show_component_number and show_component_percentage:
                 hlabel = lambda x : f'{np.sum(x):.1f}, {np.sum(x)/denominator:.2%}'
-                slabel = lambda x : f'{np.sum(x):.1f}'
+                slabel = lambda x : f'{np.sum(x):.0f}'
                 labels = [f'{label} ({hlabel(d) if li in histogram_mask else slabel(d)})' for li, (label, d) in enumerate(zip(labels, counts))]
             elif show_component_number:
                 labels = [f'{label} ({np.sum(d):.1f})' for label, d in zip(labels, counts)]
             elif show_component_percentage:
-                labels = [f'{label} ({np.sum(d)/denominator:.2%})' if li in histogram_mask else label for li, (label, d) in enumerate(zip(labels, counts))]
+                hlabel = lambda x : f'{np.sum(x)/denominator:.2%}'
+                slabel = lambda x : f'{np.sum(x):.0f}'
+                labels = [f'{label} ({hlabel(d) if li in histogram_mask else slabel(d)})' for li, (label, d) in enumerate(zip(labels, counts))]
+                # labels = [f'{label} ({np.sum(d)/denominator:.1%})' if li in histogram_mask else label for li, (label, d) in enumerate(zip(labels, counts))]
 
             if invert_stack_order:
                 reduce = lambda x : [x[i] for i in histogram_mask[::-1]]
@@ -253,20 +260,21 @@ class SpineSpectra1D(SpineSpectra):
                 scale = 1.0 if not normalize else 1.0 / np.sum(data[scatter_mask[i]])
                 ax.errorbar(bincenters[scatter_mask[i]], scale*data[scatter_mask[i]], yerr=scale*np.sqrt(data[scatter_mask[i]]), fmt='o', label=label, color=colors[scatter_mask[i]])
         
+        lkw = {**(getattr(style, 'legend_kwargs', None) or {}), **(legend_kwargs or {})}
         if invert_stack_order:
             h, l = ax.get_legend_handles_labels()
             if draw_error:
                 h.append(plt.Rectangle((0, 0), 1, 1, fc='gray', alpha=0.5, hatch='///'))
                 l.append(systs[0].label)
-                ax.legend(h[-2::-1]+h[-1:], l[-2::-1]+l[-1:])
+                ax.legend(h[-2::-1]+h[-1:], l[-2::-1]+l[-1:], **lkw)
             else:
-                ax.legend(h[::-1], l[::-1])
+                ax.legend(h[::-1], l[::-1], **lkw)
         else:
             h, l = ax.get_legend_handles_labels()
             if draw_error:
                 h.append(plt.Rectangle((0, 0), 1, 1, fc='gray', alpha=0.5, hatch='///'))
                 l.append(systs[0].label)
-            ax.legend(h, l)
+            ax.legend(h, l, **lkw)
 
         if isinstance(self._yrange, (tuple, list)):
             ax.set_ylim(*self._yrange)
