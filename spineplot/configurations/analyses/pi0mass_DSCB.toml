@@ -1,0 +1,38 @@
+[[this_includes]]
+file = 'configurations/common/variables.toml'
+
+[[this_includes]]
+file = 'configurations/common/styles.toml'
+
+[[this_includes]]
+file = 'configurations/common/samples.toml'
+# choose = {'samples' = ['mc','onbeam','offbeam']}
+choose = {'samples' = ['mc', 'offbeam']}
+
+
+[output]
+path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/1e20/DSCB_pi0mass'
+
+[analysis]
+ordinate_sample = 'mc'
+category_branch = 'true_category'
+category_assignment = [[0], [1], [2], [3, 4], [5], [6], [-10], [-100]]
+category_labels = [
+    'CC$0\pi^\pm 1\pi^0$',
+    'CC$0\pi^\pm >\!1\pi^0$',
+    'CC$\geq\!1\pi^\pm$',
+    'NC$\geq\!1\pi^\pm$',
+    'Other $\nu$',
+    'Cosmics',
+    'Offbeam',
+    'Data',
+]
+category_colors = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'black']
+category_types = ['histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'scatter']
+
+
+[[figure]]
+name = 'reco_pi0_mass'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineSpectra1D', 'variable' = 'reco_pi0_mass', 'draw_kwargs' = {fit_type = 'double_sided_crystal_ball', 'draw_error' = '', 'normalize' = false}}]

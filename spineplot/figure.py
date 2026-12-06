@@ -76,9 +76,10 @@ class SpineFigure:
         None.
         """
         with self._style as style:
-            for axi, ax in enumerate(self._axs):
-                self._artists[axi].draw(ax, **self._draw_kwargs[axi], style=style)
-            self._figure.suptitle(self._title)
+            for axi, artist in enumerate(self._artists):
+                artist.draw(self._axs[axi], **self._draw_kwargs[axi], style=style)
+            if self._title is not None:
+                self._figure.suptitle(self._title)
     
     def close(self):
         """
@@ -142,3 +143,7 @@ class SimpleFigure(SpineFigure):
             self._figure = plt.figure(figsize=self._figsize)
             self._axs = [self._figure.add_subplot(),]
             super().create()
+        # want_ratio = (
+        #     len(self._draw_kwargs) == 1 
+        #     and bool(self._draw_kwargs[0].get('show_ratio', False))
+        # )

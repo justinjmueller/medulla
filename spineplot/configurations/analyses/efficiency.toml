@@ -1,0 +1,293 @@
+[[this_includes]]
+file = 'configurations/common/variables.toml'
+
+[[this_includes]]
+file = 'configurations/common/styles.toml'
+
+
+[output]
+path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/1e20/efficiency'
+
+[samples]
+[samples.mcsignal]
+key = 'mc'
+exposure_type = 'pot'
+trees = ['signal']
+
+[analysis]
+ordinate_sample = 'mcsignal'
+category_branch = 'true_category'
+# Matches 7-category (0..6) selection TOML (use [[0, 1]] for older 9-category ROOT files):
+category_assignment = [[0]]
+category_labels = ['CC$0\pi^\pm 1\pi^0$']
+category_colors = ['C0']
+category_types = ['histogram']
+
+# If your signal tree uses cut = [{name = "no_cut", type = "true"}] (all categories 0..6 saved)
+# and you also want the Purity table below, swap [analysis] to:
+# category_assignment = [[0], [1], [2], [3, 4], [5], [6]]
+# category_labels = ['CC$0\pi^\pm 1\pi^0$', 'CC$0\pi^\pm >\!1\pi^0$', 'CC$\geq\!1\pi^\pm$', 'NC$\geq\!1\pi$', 'Other $\nu$', 'Cosmics']
+# category_colors = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5']
+# category_types = ['histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'histogram']
+
+
+################################################
+######## 1. Selection Efficiency Tables ########
+################################################
+
+[[figure]]
+name = 'eff_table_all_cuts'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [8.5, 6.0]
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_neutrino_energy', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'table', 'show_seqeff' = true, 'show_unseqeff' = true, 'npts' = 10000}}]
+
+[[figure]]
+name = 'eff_table_cumulative'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+figsize = [7.5, 6.0]
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_neutrino_energy', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'table', 'show_seqeff' = true, 'show_unseqeff' = false, 'npts' = 10000}}]
+
+# Uncomment when signal tree saves all truth categories (0..6) and 6-group [analysis] above is enabled:
+# [[figure]]
+# name = 'eff_table_with_purity'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# figsize = [10.0, 9.0]
+# artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_neutrino_energy', 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'table', 'show_seqeff' = true, 'show_unseqeff' = true, 'show_purity' = true, 'npts' = 10000}}]
+
+
+################################################################
+######## 2. Sequential Efficiency — Event & Neutrino Truth #####
+################################################################
+
+[[figure]]
+name = 'eff_seq_true_neutrino_energy'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_neutrino_energy', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_visible_energy'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_visible_energy', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_vertex_x'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_vertex_x', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_vertex_y'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_vertex_y', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_vertex_z'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_vertex_z', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_baseline'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_baseline', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+
+################################################################
+######## 3. Sequential Efficiency — TKI & 3D GKI ###############
+################################################################
+
+[[figure]]
+name = 'eff_seq_true_dpT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dpT', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_dpL'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dpL', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_pn'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pn', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_dphiT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dphiT', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_dalphaT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dalphaT', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_dphi3D'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dphi3D', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_dalpha3D'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dalpha3D', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+
+################################################################
+######## 4. Sequential Efficiency — Pi0 & Photon Truth #########
+################################################################
+
+[[figure]]
+name = 'eff_seq_true_pi0_beam_costheta'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_beam_costheta', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_pi0_opening_costheta'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_opening_costheta', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_pi0_leading_shower_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_leading_shower_ke', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_pi0_subleading_shower_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_subleading_shower_ke', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+
+################################################################
+######## 5. Sequential Efficiency — Leading Muon Truth #########
+################################################################
+
+[[figure]]
+name = 'eff_seq_true_muon_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_ke', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_muon_polar_angle'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_polar_angle', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_muon_length'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_length', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+# [[figure]]
+# name = 'eff_seq_true_leading_muon_containment'
+# type = 'SimpleFigure'
+# style = 'basic_sbnd'
+# artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_containment', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_muon_end_x'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_end_x', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_muon_end_y'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_end_y', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_muon_end_z'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_end_z', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_start_dir_x'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_start_dir_x', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_start_dir_y'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_start_dir_y', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_start_dir_z'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_start_dir_z', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_px'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_px', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_py'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_py', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_seq_true_leading_muon_pz'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_leading_muon_pz', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = true, 'show_unseqeff' = false, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+
+########################################################################
+######## 6. Single-Cut (Unsequential) Marginal Efficiency Curves #######
+########################################################################
+
+[[figure]]
+name = 'eff_unseq_true_neutrino_energy'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_neutrino_energy', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = false, 'show_unseqeff' = true, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_unseq_true_pi0_subleading_shower_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_subleading_shower_ke', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = false, 'show_unseqeff' = true, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_unseq_true_pi0_opening_costheta'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_pi0_opening_costheta', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = false, 'show_unseqeff' = true, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_unseq_true_muon_ke'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_muon_ke', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = false, 'show_unseqeff' = true, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
+
+[[figure]]
+name = 'eff_unseq_true_dpT'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+artists = [{'type' = 'SpineEfficiency', 'variable' = 'true_dpT', 'groups' = ['CC$0\pi^\pm 1\pi^0$'], 'cuts' = {'reco_fiducial_cut' = 'Fiducial Volume', 'reco_fiducialize_cathode' = 'Cathode Gap Veto', 'reco_veto_sbnd_highy_highz' = 'High-Y/High-Z Veto', 'reco_single_muon' = 'Single Primary $\mu$', 'reco_no_charged_pions' = 'Zero Primary $\pi^\pm$', 'reco_two_photons' = 'Two Primary $\gamma$', 'reco_valid_pi0_mass_cut' = 'Valid $m_{\gamma\gamma}$'}, 'draw_kwargs' = {'show_option' = 'differential', 'show_seqeff' = false, 'show_unseqeff' = true, 'yrange' = [0, 126], 'npts' = 10000, 'legend_kwargs' = {'ncol' = 3, 'loc' = 'upper center', 'fontsize' = 10}}}]
