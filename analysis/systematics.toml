@@ -1,15 +1,15 @@
 [[this_includes]]
-file = '/nashome/m/micarrig/icarus/nuESpine/medulla/spineplot/configurations/common/styles.toml'
+file = '/exp/icarus/app/users/nabrego/medulla_dev/medulla/spineplot/configurations/common/styles.toml'
 
 [[this_includes]]
-file = '/nashome/m/micarrig/icarus/nuESpine/medulla/analysis/systematic_recipes.toml'
+file = '/exp/icarus/app/users/nabrego/medulla_dev/medulla/analysis/systematic_recipes.toml'
 
 # SIMULATION SAMPLE
 [samples]
 [samples.NuMIFull]
 key = "NuMIFull"
 exposure_type = "pot"
-trees = ['nc_sideband']
+trees = ['sideband_without_muons']
 print_sys = true
 # Comment this to avoid systematics when plotting (usually done for testing plots)
 systematics = ['nc_sideband_multisigmaTree'] # , 'selected_NuMIfluxsimTree', 'selected_variationTree' ]
@@ -23,7 +23,7 @@ precompute = {"reco_ele_beam_cosTheta" = "np.cos(reco_ele_beam_open_angle)", "tr
 # trees = ['selected']
 
 [output]
-path = '/nashome/m/micarrig/icarus/nuESpine/systematics.root'
+path = '/exp/icarus/app/users/nabrego/dirWork/medulla/build/samples/output_nueCCInclusive_systematics.root'
 
 [analysis]
 ordinate_sample = 'NuMIFull'
