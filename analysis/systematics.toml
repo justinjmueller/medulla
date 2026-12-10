@@ -109,7 +109,7 @@ style = 'basic_icarus'
 [[figure.artists]]
 type     = "SpineSystematics"
 variable = "reco_leading_electron_energy"
-#systematics = ["xsec_ccqe", "xsec_mec", "xsec_res", "xsec_nonres", "xsec_fsi", "xsec_other"] #xsec systematics
+systematics = ["xsec_ccqe", "xsec_mec", "xsec_res", "xsec_nonres", "xsec_fsi", "xsec_other"] 
 # systematics = ['ZExpA1CCQE', 'ZExpA2CCQE', 'ZExpA3CCQE', 'ZExpA4CCQE', 'VecFFCCQEshape', 'RPA_CCQE', 'CoulombCCQE',
 #                'NormCCMEC', 'NormNCMEC', 'DecayAngMEC', 'MaCCRES', 'MvCCRES', 'MaNCRES', 'MvNCRES',
 #                'AhtBY', 'BhtBY', 'CV1uBY', 'CV2uBY', 'NormCCOH', 'NormNCCOH', 'NonRESBGvpCC1pi', 'NonRESBGvnCC1pi', 
