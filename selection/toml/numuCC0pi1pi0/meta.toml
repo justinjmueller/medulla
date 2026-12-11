@@ -40,11 +40,11 @@ output_pattern = "numuCC0pi1pi0_%e_%t_detvar#"
   keys = [
       # Detector variations, plus the CV they are compared against
       "sbnd_ar23p_mc5e18", "sbnd_ar23p_mc1e20",
-      "sbnd_detvar_cv", "sbnd_detvar_newcv",
+      "sbnd_detvar_cv", #"sbnd_detvar_newcv",
       # DENT production
-      "sbnd_detvar_dent", "sbnd_detvar_newdent",
+      # "sbnd_detvar_dent", "sbnd_detvar_newdent",
       # SPINE modifier variations
       "sbnd_detvar_charge_scale",
-      "sbnd_detvar_smear15",
-      "sbnd_detvar_mattmod_yz",
+      # "sbnd_detvar_smear15",
+      # "sbnd_detvar_mattmod_yz",
   ]

@@ -21,11 +21,11 @@ range = [-0.5, 1.5]
 nbins = 2
 xlabel = "True Cathode Fiducial Cut"
 
-# [variables.true_veto_sbnd_highy_highz]
-# key = "true_veto_sbnd_highy_highz"
-# range = [-0.5, 1.5]
-# nbins = 2
-# xlabel = "True SBND High-Y/High-Z Veto"
+[variables.true_veto_sbnd_highy_highz]
+key = "true_veto_sbnd_highy_highz"
+range = [-0.5, 1.5]
+nbins = 2
+xlabel = "True SBND High-Y/High-Z Veto"
 
 [variables.true_single_muon]
 key = "true_single_muon"
@@ -70,7 +70,7 @@ xlabel = "True Neutrino PDG Code"
 [variables.true_baseline]
 key = "true_baseline"
 range = [70.0, 140.0]
-nbins = 35
+nbins = 25
 xlabel = "True Neutrino Baseline [m]"
 
 [variables.true_cc]
@@ -116,37 +116,37 @@ xlabel = "True Visible Energy [GeV]"
 [variables.reco_vertex_x]
 key = "reco_vertex_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = "Reco. Vertex X Position [cm]"
 
 [variables.true_vertex_x]
 key = "true_vertex_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = "True Vertex X Position [cm]"
 
 [variables.reco_vertex_y]
 key = "reco_vertex_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = "Reco. Vertex Y Position [cm]"
 
 [variables.true_vertex_y]
 key = "true_vertex_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = "True Vertex Y Position [cm]"
 
 [variables.reco_vertex_z]
 key = "reco_vertex_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = "Reco. Vertex Z Position [cm]"
 
 [variables.true_vertex_z]
 key = "true_vertex_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = "True Vertex Z Position [cm]"
 
 [variables.reco_containment]
@@ -588,73 +588,73 @@ xlabel = "True Muon Containment"
 [variables.reco_muon_start_x]
 key = "reco_leading_muon_start_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ Start X [cm]'
 
 [variables.true_muon_start_x]
 key = "true_leading_muon_start_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ Start X [cm]'
 
 [variables.reco_muon_start_y]
 key = "reco_leading_muon_start_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ Start Y [cm]'
 
 [variables.true_muon_start_y]
 key = "true_leading_muon_start_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ Start Y [cm]'
 
 [variables.reco_muon_start_z]
 key = "reco_leading_muon_start_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ Start Z [cm]'
 
 [variables.true_muon_start_z]
 key = "true_leading_muon_start_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ Start Z [cm]'
 
 [variables.reco_muon_end_x]
 key = "reco_leading_muon_end_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ End X [cm]'
 
 [variables.true_muon_end_x]
 key = "true_leading_muon_end_x"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ End X [cm]'
 
 [variables.reco_muon_end_y]
 key = "reco_leading_muon_end_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ End Y [cm]'
 
 [variables.true_muon_end_y]
 key = "true_leading_muon_end_y"
 range = [-220.0, 220.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ End Y [cm]'
 
 [variables.reco_muon_end_z]
 key = "reco_leading_muon_end_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = 'Reco. $\mu$ End Z [cm]'
 
 [variables.true_muon_end_z]
 key = "true_leading_muon_end_z"
 range = [-20.0, 520.0]
-nbins = 30
+nbins = 25
 xlabel = 'True $\mu$ End Z [cm]'
 
 [variables.reco_leading_muon_start_dir_x]

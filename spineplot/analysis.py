@@ -4,7 +4,7 @@ import uproot
 from matplotlib import pyplot as plt
 
 from sample import Sample
-from figure import SpineFigure, SimpleFigure
+from figure import SpineFigure, SimpleFigure # RatioFigure
 from spectra1d import SpineSpectra1D
 from spectra2d import SpineSpectra2D
 from efficiency import SpineEfficiency
@@ -99,10 +99,18 @@ class Analysis:
             raise ConfigException(f"No figures defined in the TOML file. Please check for a valid figure configuration block (table='figure') in the TOML file ('{toml_path}').")
         self._figures = dict()
         self._artists = list()
+        
+        ana_cfg = self._config.get('analysis', {})
+        spectra1d_defaults = {
+            k: ana_cfg[k]
+            for k in ('normalize', 'show_ratio', 'ratio_yrange', 'ratio_ylabel')
+            if k in ana_cfg
+        }
         for fig in self._config['figure']:
-            if fig['type'] == 'SimpleFigure':
+            if fig['type'] in ('SimpleFigure', 'RatioFigure'):
+                fig_cls = RatioFigure if fig['type'] == 'RatioFigure' else SimpleFigure
                 with self._styles[fig['style']] as style:
-                    self._figures[fig['name']] = SimpleFigure(fig.get('figsize', style.default_figsize), style, fig.get('title', style.default_title))
+                    self._figures[fig['name']] = fig_cls(fig.get('figsize', style.default_figsize), style, fig.get('title', style.default_title))
                     for x in fig['artists']:
 
                         # Check if the artist is restricted to certain
@@ -127,7 +135,7 @@ class Analysis:
                                                  self._colors, self._category_types, x.get('title', None),
                                                  x.get('xrange', None), x.get('xtitle', None),
                                                  x.get('yrange', None), x.get('ytitle', None))
-                            draw_kwargs = x.get('draw_kwargs', {})
+                            draw_kwargs = {**spectra1d_defaults, **x.get('draw_kwargs', {})}
                             draw_kwargs['draw_error'] = draw_kwargs.get('draw_error', None)
                             self._figures[fig['name']].register_spine_artist(art, draw_kwargs=draw_kwargs)
                             self._artists.append(art)

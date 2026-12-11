@@ -95,6 +95,7 @@ class Systematic:
         self._label = label
         self._handle = handle
         self._variables = dict()
+        self._covariances = dict()
 
     def register_variable(self, variable):
         """
@@ -129,6 +130,8 @@ class Systematic:
         """
         # Check that the handle is valid. This is the "usual" case
         # where the systematic weights are stored in a TTree.
+        # skip if _covariances is already calculated
+        if self._covariances: return
         if self._handle is not None:
             # Read the weights from the TTree
             weights_array = np.stack(
@@ -370,3 +373,98 @@ class Systematic:
     @property
     def std(self):
         return self._std
+
+
+def load_detvar_systematics(detvar_cfgs, detvar_source, main_rf, samples, samples_cfg):
+    """
+    Build bin-by-bin detector variation Systematic objects from separate
+    sample directories (`events/<key>/<tree>`) in `detvar_source['path']`
+    (falling back to `main_rf`) and attach them to the target MC Sample.
+    """
+    if not detvar_cfgs:
+        return
+
+    target_name = detvar_source.get('target_sample')
+    if target_name is None:
+        for sname, scfg in samples_cfg.items():
+            if scfg.get('systematics'):
+                target_name = sname
+                break
+        if target_name is None:
+            target_name = 'mc' if 'mc' in samples else next(iter(samples.keys()))
+
+    target = samples[target_name]
+    target_cfg = samples_cfg[target_name]
+    trees = detvar_source.get('trees', target_cfg['trees'])
+    precompute = target_cfg.get('precompute')
+    presel = target_cfg.get('presel')
+    p_target = float(target._exposure_pot)
+    reg_vars = dict(target._systematics[f'{target_name}_statistical']._variables)
+
+    det_rf = uproot.open(detvar_source['path']) if detvar_source.get('path') else None
+    sample_cache = {}
+
+    def _get_variation(key):
+        if key not in sample_cache:
+            dir_path = f'events/{key}'
+            if det_rf is not None and dir_path in det_rf:
+                handle = det_rf[dir_path]
+            elif dir_path in main_rf:
+                handle = main_rf[dir_path]
+            else:
+                raise KeyError(f"Detector variation sample '{dir_path}' not found in detvar_source or main ROOT file.")
+            pot = float(handle['POT'].to_numpy()[0][0])
+            if pot <= 0:
+                raise ValueError(f"Sample '{dir_path}' has non-positive POT ({pot}).")
+            df = pd.concat([handle[t].arrays(library='pd') for t in trees], ignore_index=True)
+            if precompute is not None:
+                for k, expr in precompute.items():
+                    df[k] = df.eval(expr)
+            if presel is not None:
+                df = df[df.eval(presel)]
+            sample_cache[key] = (df, pot)
+        return sample_cache[key]
+
+    def _hist_at_target_pot(df, pot, vkey, bin_edges):
+        nbins = len(bin_edges) - 1
+        vals = df[vkey].to_numpy()
+        bidx = np.digitize(vals, bin_edges) - 1
+        valid = (bidx >= 0) & (bidx < nbins)
+        counts = np.bincount(bidx[valid], minlength=nbins).astype(np.float64)
+        return counts * (p_target / pot)
+
+    for dcfg in detvar_cfgs:
+        sname = dcfg['name']
+        slabel = dcfg.get('label', sname)
+        scale = float(dcfg.get('scale', 1.0))
+        df_cv, pot_cv = _get_variation(dcfg['cv'])
+        var_entries = [_get_variation(vk) for vk in dcfg['variations']]
+        k_pts = max(len(var_entries), 1)
+
+        syst = Systematic(sname, None, slabel)
+        syst._variables = dict(reg_vars)
+        syst._covariances = {}
+        syst._std = 0.0
+
+        for vkey, variable in reg_vars.items():
+            if not variable._bin_edges:
+                nbins = int(variable._nbins)
+                syst._covariances[f'{sname}_{vkey}'] = np.zeros((nbins, nbins), dtype=np.float64)
+                continue
+            bin_edges = np.asarray(list(variable._bin_edges.values())[0], dtype=np.float64)
+            nbins = len(bin_edges) - 1
+            if vkey not in df_cv.columns or any(vkey not in dv.columns for dv, _ in var_entries):
+                syst._covariances[f'{sname}_{vkey}'] = np.zeros((nbins, nbins), dtype=np.float64)
+                continue
+            h_cv = _hist_at_target_pot(df_cv, pot_cv, vkey, bin_edges)
+            cov = np.zeros((nbins, nbins), dtype=np.float64)
+            tot_sq = 0.0
+            for df_v, pot_v in var_entries:
+                h_v = _hist_at_target_pot(df_v, pot_v, vkey, bin_edges)
+                diff = scale * (h_v - h_cv)
+                cov += np.outer(diff, diff) / k_pts
+                tot_sq += (float(np.sum(diff)) ** 2) / k_pts
+            syst._covariances[f'{sname}_{vkey}'] = cov
+            syst._std = float(np.sqrt(tot_sq) / max(float(np.sum(h_cv)), 1.0))
+
+        target._systematics[sname] = syst

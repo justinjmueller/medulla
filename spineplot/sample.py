@@ -201,7 +201,10 @@ class Sample:
         print(f"Setting weight for {self._name} to {scale:.2e}")
         self._data['weight'] = scale
         for syst in self._systematics.values():
-            syst.set_weight(scale)        
+            syst.set_weight(scale)       
+        # if variable._validity_check.get(self._name, False):
+        #     for syst in self._systematics.values():
+        #         syst.register_variable(variable)
 
     def get_data(self, variables, with_mask=None) -> dict:
         """
