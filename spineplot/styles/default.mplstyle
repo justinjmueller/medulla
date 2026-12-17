@@ -5,15 +5,15 @@
 font.sans-serif:  Helvetica, Helvetica Neue, Nimbus Sans, Liberation Sans, Arial
 
 ## FIGURE
-figure.titlesize: 30
+figure.titlesize: 15
 figure.constrained_layout.use: True
 figure.facecolor: white
 
 ## AXES
 # NOTE: here DUNE has other settings, but they already seem default, just take the different ones
 axes.linewidth: 1.0
-axes.labelsize: xx-large
-axes.titlesize: 36
+axes.labelsize: 20
+axes.titlesize: 20
 # adding an additional padding, tuned based on an example plot and giving room for the preliminary/POT labels, etc.
 axes.titlepad: 27
 
@@ -54,11 +54,11 @@ grid.linestyle: --
 grid.linewidth: 0.5
 
 ## LEGEND
-legend.fontsize: 11
+legend.fontsize: 8
 legend.frameon: False
-legend.columnspacing: 0.6
+legend.columnspacing: 0.5
 legend.handlelength: 1.25
-legend.handletextpad: 0.4
+legend.handletextpad: 0.3
 
 ## LINES
 lines.linewidth: 2

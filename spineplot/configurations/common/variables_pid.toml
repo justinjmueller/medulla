@@ -1,0 +1,72 @@
+##############################################
+# Common variable definitions for spineplot
+# Aligned with the full numuCC0pi1pi0 selection (all.toml)
+##############################################
+
+[variables]
+
+[variables.true_pid]
+key = "true_particle_pid"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "True PID Score"
+
+[variables.reco_pid]
+key = "reco_particle_pid"
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = "Reco PID Score"
+
+[variables.reco_electron_softmax]
+key = "reco_particle_electron_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Electron Softmax"
+
+[variables.reco_hadron_softmax]
+key = "reco_particle_hadron_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Hadron Softmax"
+
+[variables.reco_mip_softmax]
+key = "reco_particle_mip_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "MIP Softmax"
+
+[variables.reco_muon_softmax]
+key = "reco_particle_muon_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Muon Softmax"
+
+[variables.reco_photon_softmax]
+key = "reco_particle_photon_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Photon Softmax"
+
+[variables.reco_pion_softmax]
+key = "reco_particle_pion_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Pion Softmax"
+
+[variables.reco_primary_softmax]
+key = "reco_particle_primary_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Primary Softmax"
+
+[variables.reco_proton_softmax]
+key = "reco_particle_proton_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Proton Softmax"
+
+[variables.reco_secondary_softmax]
+key = "reco_particle_secondary_softmax"
+range = [0, 1]
+nbins = 30
+xlabel = "Secondary Softmax"

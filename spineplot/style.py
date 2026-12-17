@@ -98,6 +98,7 @@ class Style:
         self : Style
             The created Style object.
         """
+        self._depth = getattr(self, '_depth', 0) + 1
         plt.style.use(self._style)
         return self
 
@@ -118,7 +119,9 @@ class Style:
         -------
         None
         """
-        plt.style.use('default')
+        self._depth = max(getattr(self, '_depth', 1) - 1, 0)
+        if self._depth == 0:
+            plt.style.use('default')
 
     def get_style(self) -> str:
         """

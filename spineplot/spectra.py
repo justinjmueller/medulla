@@ -128,7 +128,8 @@ class SpineSpectra(SpineArtist):
         super().add_sample(sample, is_ordinate)
         self._systematics[sample._name] = sample._systematics
 
-    def fit_with_function(self, ax, bin_centers, data, bin_edges, fit_type, range=(-1,1)) -> None:
+    def fit_with_function(self, ax, bin_centers, data, bin_edges, fit_type,
+                          range=(-1, 1), yerr=None, line_style='r-', label_prefix='') -> None:
         """
         Fit the data with a given function and plot the fit on the axis.
 
@@ -200,34 +201,76 @@ class SpineSpectra(SpineArtist):
             # Plot the fit
             x = np.linspace(*range, 1000)
             ax.plot(x, self.crystal_ball(x, *popt), 'r-', label=cb_label)
-            
+
         elif fit_type == 'double_sided_crystal_ball':
-            # Double-sided Crystal Ball Fit with a gaussian core
-            # First, estimate the parameters "reasonably" well to avoid
-            # the fit getting stuck in a weird place.
-            mu = np.average(bin_centers, weights=data)
-            sigma = np.sqrt(np.average((bin_centers - mu)**2, weights=data))
-            N = np.sum(data * np.diff(bin_edges))
-            alpha_l = 1.5
-            alpha_r = 1.5
-            n_l = 2.3
-            n_r = 2.3
-            initial_guess = [mu, sigma, alpha_l, alpha_r, n_l, n_r, N]           
-            popt, pcov = curve_fit(self.double_sided_crystal_ball, bin_centers, data, p0=initial_guess)
-            
-            # Label with estimated parameters and +/- 1 sigma
-            cb_label = f'DS Crystal Ball Fit\n'
-            cb_label += f'$\\mu$={popt[0]:.2f}$\\pm${np.sqrt(pcov[0,0]):.2f}\n'
-            cb_label += f'$\\sigma$={popt[1]:.2f}$\\pm${np.sqrt(pcov[1,1]):.2f}\n'
-            cb_label += f'$\\alpha_L$={popt[2]:.2f}$\\pm${np.sqrt(pcov[2,2]):.2f}\n'
-            cb_label += f'$n_L$={popt[3]:.2f}$\\pm${np.sqrt(pcov[3,3]):.2f}\n'
-            cb_label += f'$\\alpha_R$={popt[4]:.2f}$\\pm${np.sqrt(pcov[4,4]):.2f}\n'
-            cb_label += f'$n_R$={popt[5]:.2f}$\\pm${np.sqrt(pcov[5,5]):.2f}\n'
-            cb_label += f'N={popt[6]:.2f}$\\pm${np.sqrt(pcov[6,6]):.2f}'
+            y = np.asarray(data, dtype=float)
+            bc = np.asarray(bin_centers, dtype=float)
+
+            peak_idx = int(np.argmax(y))
+            mu0 = float(bc[peak_idx])
+            N0 = max(float(y[peak_idx]), 1e-12)  # Peak height, NOT integral!
+
+            # Estimate core sigma near the peak so flat background doesn't inflate sigma0
+            core_mask = y >= 0.25 * N0
+            if np.sum(core_mask) >= 3:
+                sigma0 = float(np.sqrt(np.average((bc[core_mask] - mu0)**2, weights=y[core_mask])))
+            else:
+                sigma0 = float(bc[-1] - bc[0]) * 0.04
+            sigma0 = max(sigma0, float(np.min(np.diff(bc))) * 0.5)
+
+            initial_guess = [mu0, sigma0, 1.0, 2.0, 2.0, 2.0, N0]
+            bounds = (
+                [bc[0], 1e-6, 0.1, 0.1, 0.2, 0.2, 0.0],
+                [bc[-1], bc[-1] - bc[0], 10.0, 10.0, 50.0, 50.0, N0 * 5.0],
+            )
+            fit_kw = dict(p0=initial_guess, bounds=bounds, maxfev=20000)
+            if yerr is not None:
+                fit_kw['sigma'] = yerr
+                fit_kw['absolute_sigma'] = True
+
+            popt, pcov = curve_fit(self.double_sided_crystal_ball, bc, y, **fit_kw)
+            perr = np.sqrt(np.diag(pcov))
+
+            # Compact label (note: popt[3] = alpha_R, popt[4] = n_L!)
+            cb_label = (
+                f'{label_prefix}DSCB Fit\n'
+                f'$\\mu$={popt[0]:.2f}$\\pm${perr[0]:.2f}, '
+                f'$\\sigma$={popt[1]:.2f}$\\pm${perr[1]:.2f}\n'
+                f'$\\alpha_L$={popt[2]:.2f}, $n_L$={popt[4]:.2f},\n '
+                f'$\\alpha_R$={popt[3]:.2f}, $n_R$={popt[5]:.2f}'
+            )
 
             x_fit = np.linspace(*range, 1000)
             y_fit = self.double_sided_crystal_ball(x_fit, *popt)
-            ax.plot(x_fit, y_fit, 'r-', label=cb_label)
+            ax.plot(x_fit, y_fit, line_style, lw=1.8, label=cb_label)
+            
+        # elif fit_type == 'double_sided_crystal_ball':
+        #     # Double-sided Crystal Ball Fit with a gaussian core
+        #     # First, estimate the parameters "reasonably" well to avoid
+        #     # the fit getting stuck in a weird place.
+        #     mu = np.average(bin_centers, weights=data)
+        #     sigma = np.sqrt(np.average((bin_centers - mu)**2, weights=data))
+        #     N = np.sum(data * np.diff(bin_edges))
+        #     alpha_l = 1.5
+        #     alpha_r = 1.5
+        #     n_l = 2.3
+        #     n_r = 2.3
+        #     initial_guess = [mu, sigma, alpha_l, alpha_r, n_l, n_r, N]           
+        #     popt, pcov = curve_fit(self.double_sided_crystal_ball, bin_centers, data, p0=initial_guess)
+            
+        #     # Label with estimated parameters and +/- 1 sigma
+        #     cb_label = f'DS Crystal Ball Fit\n'
+        #     cb_label += f'$\\mu$={popt[0]:.2f}$\\pm${np.sqrt(pcov[0,0]):.2f}\n'
+        #     cb_label += f'$\\sigma$={popt[1]:.2f}$\\pm${np.sqrt(pcov[1,1]):.2f}\n'
+        #     cb_label += f'$\\alpha_L$={popt[2]:.2f}$\\pm${np.sqrt(pcov[2,2]):.2f}\n'
+        #     cb_label += f'$n_L$={popt[3]:.2f}$\\pm${np.sqrt(pcov[3,3]):.2f}\n'
+        #     cb_label += f'$\\alpha_R$={popt[4]:.2f}$\\pm${np.sqrt(pcov[4,4]):.2f}\n'
+        #     cb_label += f'$n_R$={popt[5]:.2f}$\\pm${np.sqrt(pcov[5,5]):.2f}\n'
+        #     cb_label += f'N={popt[6]:.2f}$\\pm${np.sqrt(pcov[6,6]):.2f}'
+
+        #     x_fit = np.linspace(*range, 1000)
+        #     y_fit = self.double_sided_crystal_ball(x_fit, *popt)
+        #     ax.plot(x_fit, y_fit, 'r-', label=cb_label)
 
         elif fit_type == 'crystal_ball_mxb':
             # Crystal Ball fit with a mx+b background
@@ -350,31 +393,59 @@ class SpineSpectra(SpineArtist):
         - n_R: Exponent of the right power-law tail.
         - N: Normalization constant.
         """
-        x = np.array(x)
+        x = np.asarray(x, dtype=float)
+        if sigma <= 0 or alpha_L <= 0 or alpha_R <= 0 or n_L <= 0 or n_R <= 0:
+            return np.full_like(x, np.inf)
+
         t = (x - mu) / sigma
         result = np.zeros_like(x, dtype=float)
+        aL, aR = np.abs(alpha_L), np.abs(alpha_R)
 
-        # Define constants
-        abs_alpha_L = np.abs(alpha_L)
-        abs_alpha_R = np.abs(alpha_R)
+        mask_g = (-aL <= t) & (t <= aR)
+        result[mask_g] = np.exp(-0.5 * t[mask_g]**2)
 
-        # Gaussian core
-        mask_gaussian = (-alpha_L <= t) & (t <= alpha_R)
-        result[mask_gaussian] = np.exp(-0.5 * t[mask_gaussian]**2)
+        mask_l = t < -aL
+        if np.any(mask_l):
+            A_L = (n_L / aL)**n_L * np.exp(-0.5 * aL**2)
+            B_L = n_L / aL - aL
+            arg_l = B_L - t[mask_l]
+            result[mask_l] = np.where(arg_l > 0, A_L * np.power(np.maximum(arg_l, 1e-12), -n_L), 0.0)
 
-        # Left power-law tail
-        mask_left_tail = (t < -alpha_L)
-        A_L = (n_L / alpha_L)**n_L * np.exp(-0.5 * alpha_L**2)
-        B_L = n_L / alpha_L - alpha_L
-        result[mask_left_tail] = A_L * (B_L - t[mask_left_tail])**(-n_L)
-
-        # Right power-law tail
-        mask_right_tail = (t > alpha_R)
-        A_R = (n_R / alpha_R)**n_R * np.exp(-0.5 * alpha_R**2)
-        B_R = n_R / alpha_R - alpha_R
-        result[mask_right_tail] = A_R * (B_R + t[mask_right_tail])**(-n_R)
+        mask_r = t > aR
+        if np.any(mask_r):
+            A_R = (n_R / aR)**n_R * np.exp(-0.5 * aR**2)
+            B_R = n_R / aR - aR
+            arg_r = B_R + t[mask_r]
+            result[mask_r] = np.where(arg_r > 0, A_R * np.power(np.maximum(arg_r, 1e-12), -n_R), 0.0)
 
         return N * result
+    
+
+    #     x = np.array(x)
+    #     t = (x - mu) / sigma
+    #     result = np.zeros_like(x, dtype=float)
+
+    #     # Define constants
+    #     abs_alpha_L = np.abs(alpha_L)
+    #     abs_alpha_R = np.abs(alpha_R)
+
+    #     # Gaussian core
+    #     mask_gaussian = (-alpha_L <= t) & (t <= alpha_R)
+    #     result[mask_gaussian] = np.exp(-0.5 * t[mask_gaussian]**2)
+
+    #     # Left power-law tail
+    #     mask_left_tail = (t < -alpha_L)
+    #     A_L = (n_L / alpha_L)**n_L * np.exp(-0.5 * alpha_L**2)
+    #     B_L = n_L / alpha_L - alpha_L
+    #     result[mask_left_tail] = A_L * (B_L - t[mask_left_tail])**(-n_L)
+
+    #     # Right power-law tail
+    #     mask_right_tail = (t > alpha_R)
+    #     A_R = (n_R / alpha_R)**n_R * np.exp(-0.5 * alpha_R**2)
+    #     B_R = n_R / alpha_R - alpha_R
+    #     result[mask_right_tail] = A_R * (B_R + t[mask_right_tail])**(-n_R)
+
+    #     return N * result
 
     @staticmethod
     def crystal_ball_mxb(x, alpha, n, mean, sigma, N, m, b):

@@ -92,6 +92,10 @@ def draw_error_boxes(ax, x, y, xerr, yerr, **kwargs):
     -------
     None.
     """
-    boxes = [Rectangle((x[i] - xerr[i], y[i] - yerr[i]), 2 * np.abs(xerr[i]), 2 * yerr[i]) for i in range(len(x))]
+    valid = [i for i in range(len(x)) if np.isfinite(y[i]) and np.isfinite(yerr[i])]
+    boxes = [
+        Rectangle((x[i] - xerr[i], y[i] - yerr[i]), 2 * np.abs(xerr[i]), 2 * yerr[i]) 
+        for i in valid
+    ]   
     pc = PatchCollection(boxes, **kwargs)
     ax.add_collection(pc)

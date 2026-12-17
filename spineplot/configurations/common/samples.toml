@@ -5,6 +5,10 @@ key = "mc"
 exposure_type = "pot"
 trees = ['selected']
 
+[samples.mcsignal]
+key = 'mc'
+exposure_type = 'pot'
+trees = ['signal']
 
 [samples.mc_selected_sys]
 key = "mc"
@@ -28,3 +32,180 @@ key = "onbeam"
 exposure_type = "pot"
 override_category = -100
 trees = ['selected',]
+
+[samples.cv]
+key = "sbnd_detvar_cv"
+exposure_type = "livetime"
+trees = ['selected']
+
+[samples.dent]
+key = "sbnd_detvar_dent"
+exposure_type = "pot"
+trees = ['selected']
+
+[samples.smear15]
+key = "sbnd_detvar_cv"
+exposure_type = "pot"
+trees = ['selected']
+
+[samples.mattmod]
+key = "sbnd_detvar_mattmod"
+exposure_type = "pot"
+trees = ['selected']
+
+
+
+
+[samples.mc_upstream_top_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x > 5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.mc_nonmatched_upstream_top_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+presel = 'reco_vertex_x > 5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.onbeam_upstream_top_right]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x > 5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.mc_upstream_top_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x < -5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.mc_nonmatched_upstream_top_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+presel = 'reco_vertex_x < -5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.onbeam_upstream_top_left]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x < -5 and reco_vertex_y > 0 and reco_vertex_z < 250'
+
+[samples.mc_upstream_bot_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x < -5 and reco_vertex_y < 0 and reco_vertex_z < 250'
+
+[samples.mc_nonmatched_upstream_bot_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_upstream_bot_left]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x < -5 and reco_vertex_y < 0 and reco_vertex_z < 250'
+
+[samples.mc_upstream_bot_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x > 5 and reco_vertex_y < 0 and reco_vertex_z > 250'
+
+[samples.mc_nonmatched_upstream_bot_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_upstream_bot_right]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x > 5 and reco_vertex_y < 0 and reco_vertex_z > 250'
+
+[samples.mc_downstream_bot_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x > 5 and reco_vertex_y < 0 and reco_vertex_z > 250'
+
+[samples.mc_nonmatched_downstream_bot_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_downstream_bot_right]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x > 5 and reco_vertex_y < 0 and reco_vertex_z > 250'
+
+[samples.mc_downstream_top_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x > 5 and reco_vertex_y > 0 and reco_vertex_z > 250'
+
+[samples.mc_nonmatched_downstream_top_right]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_downstream_top_right]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x > 5 and reco_vertex_y > 0 and reco_vertex_z > 250'
+
+[samples.mc_downstream_top_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x < -5 and reco_vertex_y > 0 and reco_vertex_z > 250'
+
+[samples.mc_nonmatched_downstream_top_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_downstream_top_left]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x < -5 and reco_vertex_y > 0 and reco_vertex_z > 250'
+
+[samples.mc_downstream_bot_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected']
+systematics = ['selected_multisimTree', 'selected_multisigmaTree']
+presel = 'reco_vertex_x < -5 and reco_vertex_y < 0 and reco_vertex_z > 250'
+
+[samples.mc_nonmatched_downstream_bot_left]
+key = "mc"
+exposure_type = "pot"
+trees = ['selected_nonmatched']
+
+[samples.onbeam_downstream_bot_left]
+key = "onbeam"
+exposure_type = "pot"
+override_category = -100
+trees = ['selected',]
+presel = 'reco_vertex_x < -5 and reco_vertex_y < 0 and reco_vertex_z > 250'

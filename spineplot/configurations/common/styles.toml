@@ -9,6 +9,26 @@ mark_preliminary = '$\bf{SBND}$ Work-in-Progress'
 plot_kwargs = {'histtype' = 'barstacked', 'stacked' = true}
 
 [[style]]
+name = 'confusion_matrix'
+style_sheet = "styles/confusion_matrix.mplstyle"
+markers = ['o', '^', 's', 'P', 'D']
+default_figsize = [6.0, 6.0]
+title = ''
+mark_pot = true
+mark_preliminary = '$\bf{SBND}$ Work-in-Progress'
+plot_kwargs = {'histtype' = 'barstacked', 'stacked' = true}
+
+[[style]]
+name = 'pi0_mass'
+style_sheet = "styles/pi0_mass.mplstyle"
+markers = ['o', '^', 's', 'P', 'D']
+default_figsize = [6.4,4.8]
+title = ''
+mark_pot = true
+mark_preliminary = '$\bf{SBND}$ Work-in-Progress'
+plot_kwargs = {'histtype' = 'barstacked', 'stacked' = true}
+
+[[style]]
 name = 'selected_sbnd'
 style_sheet = "styles/default.mplstyle"
 markers = ['o', '^', 's', 'P', 'D']

@@ -5,7 +5,7 @@ owners = ["rlazur"]
 experiments = ["sbnd"]
 
 [defaults]
-batch_size = 1
+batch_size = 20
 
 # Central value MC. The 'selected' tree has add_systematics = true, so
 # each job also writes the GENIE/flux universe weights for the selected
@@ -34,13 +34,15 @@ file = "selection.toml"
 systematics = false
 # Trailing '#': merge only the plain selection output, since there are
 # no weights to merge for this role.
-output_pattern = "numuCC0pi1pi0_%e_%t_detvar#"
+output_pattern = "numuCC0pi1pi0_%e_%t_detvar"
 
   [toml.enable.sbnd]
   keys = [
       # Detector variations, plus the CV they are compared against
-      "sbnd_ar23p_mc5e18", "sbnd_ar23p_mc1e20",
-      "sbnd_detvar_cv", "sbnd_detvar_newcv",
+      "sbnd_ar23p_mc5e18", 
+	"sbnd_ar23p_mc1e20",
+      "sbnd_detvar_cv", 
+	"sbnd_detvar_newcv",
       # DENT production
       "sbnd_detvar_dent", "sbnd_detvar_newdent",
       # SPINE modifier variations

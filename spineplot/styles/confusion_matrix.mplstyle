@@ -1,0 +1,79 @@
+# Heavily copied from DUNE, but with style preferences as needed/desired from Jaesung Kim, Bruce Howard, and Justin Mueller for ICARUS.
+# see https://github.com/DUNE/dune_plot_style/blob/main/src/matplotlib/stylelib/dune.mplstyle
+
+## FONT
+font.sans-serif:  Helvetica, Helvetica Neue, Nimbus Sans, Liberation Sans, Arial
+
+## FIGURE
+figure.titlesize: 12
+figure.constrained_layout.use: True
+figure.facecolor: white
+
+## AXES
+# NOTE: here DUNE has other settings, but they already seem default, just take the different ones
+axes.linewidth: 1.0
+axes.labelsize: 20
+axes.titlesize: 30
+# adding an additional padding, tuned based on an example plot and giving room for the preliminary/POT labels, etc.
+axes.titlepad: 27
+
+# Switch to scientific notation outside 10^-3 to 10^4 (default is -5, 6)
+axes.formatter.limits: -3, 1
+
+# Render scientific notation/offsets with mathtext (e.g., x10^4)
+axes.formatter.use_mathtext: True
+
+# Use an offset when it saves at least 3 digits (default is 4)
+axes.formatter.offset_threshold: 3
+
+## PATCHES
+# DUNE claims histograms are patches
+# Here we differ a bit from DUNE settings
+patch.linewidth: 2.0
+
+## TICKS
+xtick.top: True
+xtick.bottom: True
+xtick.direction: in
+xtick.minor.visible: True
+xtick.major.size: 10
+xtick.minor.size: 5
+xtick.labelsize: x-large
+
+ytick.left: True
+ytick.right: True
+ytick.direction: in
+ytick.minor.visible: True
+ytick.major.size: 10
+ytick.minor.size: 5
+ytick.labelsize: x-large
+
+## GRID
+grid.color: b2b2b2
+grid.linestyle: --
+grid.linewidth: 0.5
+
+## LEGEND
+legend.fontsize: 8
+legend.frameon: False
+legend.columnspacing: 0.5
+legend.handlelength: 1.25
+legend.handletextpad: 0.3
+
+## LINES
+lines.linewidth: 2
+
+## COLORS
+axes.prop_cycle: cycler('color', ['009E73', 'D55E00', 'gold', '0072B2', 'E69F00', 'CC79A7', '56B4E9', 'F0E442',])
+# axes.prop_cycle: cycler('color', ['009E73', '56B4E9', 'E69F00', '0072B2', 'D55E00', 'CC79A7', '7F7F7F', ])
+
+# Cividis is Colo(u)r Vision Deficiency friendly
+image.cmap: cividis
+
+savefig.facecolor: white
+
+
+
+
+
+

@@ -155,7 +155,9 @@ class SpineSpectra1D(SpineSpectra):
     def draw(self, ax, style, show_component_number=False,
              show_component_percentage=True, invert_stack_order=True,
              fit_type=None, logx=False, logy=False, normalize=True,
-             draw_error=None, legend_kwargs=None) -> None:
+             draw_error=None, legend_kwargs=None,
+             show_ratio=False, ratio_yrange=(0.25, 1.75),
+             ratio_ylabel='Data / Pred.') -> None:
         """
         Plots the data for the SpineSpectra1D object.
 
@@ -199,11 +201,16 @@ class SpineSpectra1D(SpineSpectra):
         -------
         None.
         """
-        ax.set_xlabel(self._variable._xlabel if self._xtitle is None else self._xtitle)
-        if normalize:
-            ax.set_ylabel('Candidates (Area Normalized)')
-        else:
-            ax.set_ylabel('Candidates')
+        if normalize is None:
+            normalize = (fit_type is None)
+        ax_ratio = getattr(ax, '_ratio_ax', None)
+        
+        xlab = self._variable._xlabel if self._xtitle is None else self._xtitle
+        default_ylab = 'Candidates (Area Normalized)' if normalize else 'Candidates'
+        ax.set_xlabel('' if ax_ratio is not None else xlab, fontsize=15)
+        # ylab_kw = {'fontsize': 15} if (ax_ratio is not None and normalize and self._ytitle is None) else {}
+        ax.set_ylabel(self._ytitle if self._ytitle is not None else default_ylab, fontsize=13)
+        
         ax.set_xlim(*self._variable._range if self._xrange is None else self._xrange)
         ax.set_title(self._title)
 
@@ -219,9 +226,27 @@ class SpineSpectra1D(SpineSpectra):
 
             denominator = np.sum([self._onebincount[labels[i]] for i in histogram_mask])
             counts = [x for x in self._onebincount.values()]
+            
+            hist_data = np.sum([data[i] for i in histogram_mask], axis=0)
+            hist_scale = 1.0 if not normalize else 1.0 / np.sum(hist_data)
 
             if fit_type is not None:
-                super().fit_with_function(ax, bincenters[0], np.sum(data, axis=0), self._binedges[labels[0]], fit_type, range=xr)
+                # 1) Fit stacked prediction (MC + Offbeam), already area-normalized if normalize=True
+                super().fit_with_function(
+                    ax, bincenters[histogram_mask[0]], hist_scale * hist_data,
+                    self._binedges[labels[histogram_mask[0]]], fit_type, range=xr,
+                    line_style='r-', label_prefix='Pred '
+                )
+                # 2) Also fit Onbeam Data if present!
+                for si in scatter_mask:
+                    raw_s = data[si]
+                    s_scale = 1.0 if not normalize else 1.0 / np.sum(raw_s)
+                    s_err = s_scale * np.sqrt(np.maximum(raw_s, 1.0))
+                    super().fit_with_function(
+                        ax, bincenters[si], s_scale * raw_s,
+                        self._binedges[labels[si]], fit_type, range=xr,
+                        yerr=s_err, line_style='k--', label_prefix=f'{labels[si]} '
+                    )
 
             if show_component_number and show_component_percentage:
                 hlabel = lambda x : f'{np.sum(x):.1f}, {np.sum(x)/denominator:.2%}'
@@ -240,6 +265,7 @@ class SpineSpectra1D(SpineSpectra):
             else:
                 reduce = lambda x : [x[i] for i in histogram_mask]
             
+            pred_raw = np.sum(reduce(data), axis=0)
             scale = 1.0 if not normalize else 1.0 / np.sum(reduce(data))
             # Use either uniform bins or customized bins
             ax.hist(reduce(bincenters), weights=[scale*x for x in reduce(data)], 
@@ -296,6 +322,52 @@ class SpineSpectra1D(SpineSpectra):
             ax.set_xscale('log')
         if logy:
             ax.set_yscale('log')
+
+        if ax_ratio is not None:
+            ax.tick_params(axis='x', labelbottom=False)
+            # ax_ratio.set_xlabel(xlab)
+            ax_ratio.set_xlabel(xlab, fontsize=15)
+            ax_ratio.set_ylabel(ratio_ylabel, fontsize=13)
+            ax_ratio.set_xlim(*ax.get_xlim())
+            if logx:
+                ax_ratio.set_xscale('log')
+            ax_ratio.axhline(1.0, color='black', lw=1.2, ls='--', zorder=1)
+            
+            if self._plotdata is not None:
+                pred_disp = pred_raw if not normalize else (pred_raw / max(np.sum(pred_raw), 1e-30))
+                pop = pred_disp > 0
+                if draw_error and yerr is not None:
+                    r_y = np.where(pop, 1.0, np.nan)
+                    y_err = np.where(pop, yerr / np.maximum(pred_disp, 1e-30), np.nan)
+                    draw_error_boxes(
+                        ax_ratio, bincenters[0], r_y, [w / 2 for w in binwidths[0]], y_err,
+                        facecolor='gray', edgecolor='none', alpha=0.5, hatch='///'
+                        )
+            for si in scatter_mask:
+                s_arr = np.asarray(data[si], dtype=float)
+                s_disp = s_arr if not normalize else (s_arr / np.sum(s_arr))
+                s_err = np.sqrt(s_arr) if not normalize else (np.sqrt(s_arr) / np.sum(s_arr))
+                valid_r = (pred_disp > 0) & (s_arr > 0)
+                ax_ratio.errorbar(
+                    bincenters[si][valid_r],
+                    s_disp[valid_r] / pred_disp[valid_r],
+                    yerr=s_err[valid_r] / pred_disp[valid_r],
+                    fmt='o', markersize=5, color=colors[si], zorder=5,
+                )
+                # for si in scatter_mask:
+                #     s_raw = data[si]
+                #     s_disp = s_raw if not normalize else (s_raw / max(np.sum(s_raw), 1e-30))
+                #     s_err = np.sqrt(s_raw) if not normalize else (np.sqrt(s_raw) / max(np.sum(s_raw), 1e-30))
+                
+            r_ymin, r_ymax = ratio_yrange
+            ax_ratio.set_ylim(r_ymin, r_ymax)
+            if tuple(ratio_yrange) == (0.25, 1.75):
+                ax_ratio.set_yticks([0.5, 1.0, 1.5])
+            else:
+                yticks = [t for t in ax_ratio.get_yticks() if r_ymin <= t <= r_ymax - 0.08 * (r_ymax - r_ymin)]
+                if yticks:
+                    ax_ratio.set_yticks(yticks)
+            ax_ratio.grid(True, axis='y', alpha=0.35)
 
         # hadj and vadj are used to adjust the position of the POT and
         # preliminary labels horizontally and vertically, respectively.

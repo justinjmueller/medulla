@@ -139,11 +139,48 @@ class SimpleFigure(SpineFigure):
         -------
         None.
         """
+        # with self._style as style:
+            # self._figure = plt.figure(figsize=self._figsize)
+            # self._axs = [self._figure.add_subplot(),]
+            # super().create()
         with self._style as style:
-            self._figure = plt.figure(figsize=self._figsize)
+            want_ratio = len(self._draw_kwargs) == 1 and bool(self._draw_kwargs[0].get('show_ratio', False))
+        fsize = tuple(self._figsize)
+        if want_ratio and tuple(fsize) == tuple(style.default_figsize):
+            fsize = (fsize[0], round(max(fsize[1] * 1.21, 5.8), 2))
+        self._figure = plt.figure(figsize=fsize)
+        if want_ratio:
+            ax_main, ax_ratio = self._figure.subplots(
+                2, 1, sharex=True, 
+                gridspec_kw={'height_ratios': [3.2, 1.0], 'hspace': 0.05},
+            )
+            eng = self._figure.get_layout_engine()
+            if eng is not None and hasattr(eng, 'set'):
+                eng.set(h_pad=0.02, hspace=0.03)
+            ax_main._ratio_ax = ax_ratio
+            self._axs = [ax_main, ax_ratio]
+        else:
             self._axs = [self._figure.add_subplot(),]
-            super().create()
-        # want_ratio = (
-        #     len(self._draw_kwargs) == 1 
-        #     and bool(self._draw_kwargs[0].get('show_ratio', False))
-        # )
+        super().create()
+        if want_ratio:
+            self._figure.align_ylabels(self._axs)
+            
+            
+class RatioFigure(SimpleFigure):
+    def register_spine_artist(self, artist, draw_kwargs):
+        """
+        Register an artist with the figure. This method is used to
+        add an artist to the figure so that it can be displayed when
+        the figure is shown.
+
+        Parameters
+        ----------
+        artist : matplotlib.artist.Artist
+            The artist to add to the figure.
+        draw_kwargs : dict
+            A dictionary of keyword arguments to pass to the draw
+            method of the artist.
+        """
+        kw = dict(draw_kwargs or {})
+        kw.setdefault('show_ratio', True)
+        super().register_spine_artist(artist, kw)

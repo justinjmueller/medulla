@@ -263,8 +263,8 @@ class SpineSpectra2D(SpineSpectra):
                         self._variables[1]._bin_edges[list(self._plotdata.keys())[0]] if self._variables[1]._custom_bins is None else self._variables[1]._custom_bins, # y bin edges
                         values.T, shading='auto', norm=ln if logz else None
                     )
-            ax.set_xlabel(self._variables[0]._xlabel if self._xtitle is None else self._xtitle)
-            ax.set_ylabel(self._variables[1]._xlabel)
+            ax.set_xlabel(self._variables[0]._xlabel if self._xtitle is None else self._xtitle, fontsize=15)
+            ax.set_ylabel(self._variables[1]._xlabel, fontsize=15)
             ax.set_aspect('equal')
             
             # Draw the identity line. This must span the full range
@@ -291,8 +291,9 @@ class SpineSpectra2D(SpineSpectra):
                     bins=self._variables[0]._nbins if self._variables[0]._custom_bins is None else self._variables[0]._custom_bins,
                     range=(-1,1) if self._xrange is None else self._xrange,
                     histtype='barstacked', label=labels, color=colors, stacked=True)
-            ax.set_xlabel('(Y-X)/X' if self._xtitle is None else self._xtitle)
-            ax.set_ylabel('Entries')
+            ax.set_xlabel(self._variables[0]._xlabel if self._xtitle is None else self._xtitle, fontsize=15)
+            # ax.set_xlabel('(Y-X)/X' if self._xtitle is None else self._xtitle)
+            ax.set_ylabel('((Y-X)/X)', fontsize = 15)
             ax.set_xlim(-1, 1) if self._xrange is None else ax.set_xlim(self._xrange)
 
             if fit_type is not None:
