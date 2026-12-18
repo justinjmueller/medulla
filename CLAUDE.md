@@ -255,9 +255,11 @@ Standard inputs (use these unless the owner says otherwise):
   limit, tell the owner rather than guessing a larger value.
 - Project dirs: `/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine<X>` (main),
   `.../nueCCInclusiveSpine_nue_<X>` (nue-enhanced), and `.../nueCCInclusiveSpine_g4_<X>`
-  (g4), `<X>` = version number. The next version is 31, so `nueCCInclusiveSpine31`,
-  `nueCCInclusiveSpine_nue_31`, and `nueCCInclusiveSpine_g4_31`.
-  Version 30 is the previous one; never reuse or modify it. Always create a new
+  (g4), `<X>` = version number. The next version is 33, so `nueCCInclusiveSpine33`,
+  `nueCCInclusiveSpine_nue_33`, and `nueCCInclusiveSpine_g4_33` (v32 also had the
+  `_recomb_32`, `_nue_recomb_32`, `_shower_32` and `_nue_shower_32` projects for
+  `selection*_recomb_residual.toml` / `selection*_shower_scale.toml`).
+  Version 32 is the previous one; never reuse or modify it. Always create a new
   project dir (`-c` refuses an existing `project.db`).
 - The right systematics TOML must be passed at EVERY stage that takes one, or the
   wrong systematics are produced. The flag differs by stage: `-s/--systematic`
@@ -451,9 +453,12 @@ Traps:
 
 - `photon_sideband` (reco mode, in all three selection TOMLs) is a control region for the
   photon-producing background (NC + numu CC), replacing the idea of an NC-only sideband.
-  Cuts: fiducial, flash, containment, `no_muons`, `no_electrons` with threshold 0 (no primary
-  reco electron at all, so it is orthogonal to `selected`), `leading_photon_energy_cut`
-  (`@photon_sb_threshold` = 400 MeV) and `photon_primary_softmax_cut` (`@primary_softmax`,
+  Cuts: fiducial, flash, containment, `no_muons`, `leading_ele_energy_veto` with `@electron_threshold`
+  (300 MeV; added 2026-12-18, the exact negation of selected's `leading_ele_energy_cut`: no
+  electron, primary or not, whose TOTAL energy is > 300 MeV, so it is orthogonal to `selected` by
+  construction. The earlier `no_electrons` cut compared primary-electron KINETIC energy, leaving a
+  ~0.5 MeV overlap window), `leading_photon_energy_cut`
+  (`@photon_sb_threshold` = 300 MeV) and `photon_primary_softmax_cut` (`@primary_softmax`,
   `@greater_than`; new C++ cut in `selection/include/cuts.h`, the leading-photon version of
   `primary_softmax_cut`). Branch list copied from `nc_sideband`.
 - Why: the NC pi0 sideband is ~70% RES at low W, while the selected background is ~56% DIS;
@@ -465,11 +470,14 @@ Traps:
   local procedure as "nc_sideband detector systematics" above (steps 1-5), using
   `systematics/toml/NuMI_nue_sideband_phase1.toml`, `NuMI_nueEnhanced_sideband_phase1.toml` and
   `NuMI_nue_sideband_phase2.toml`, which now target `photon_sideband`: `reco_visible_energy`
-  bins `[0.0, 0.81, 1.1, 1.4, 5.0]` GeV (from `determine_bins` in `analysis/binning.ipynb`,
-  purity/stability >= 0.5, same settings as for `nc_sideband`; the GUNDAM files are
-  `binnings/binning_PhotonSidebandVisE{Nominal,}.txt`, the plain one with each bin halved),
+  bins `[0.0, 0.68, 0.96, 1.3, 5.0]` GeV (2026-12-18, for the 300 MeV cuts, ~8,800 events in the
+  v31 scan; the old 400 MeV / KE cuts gave `[0.0, 0.81, 1.1, 1.4, 5.0]`. From `determine_bins` in
+  `analysis/binning.ipynb`, purity/stability >= 0.5, same settings as for `nc_sideband`; also in
+  `analysis/photon_sideband_plots.toml`, the `photonSideband*.py` study scripts,
+  `scripts/compare_sideband_signal_region.py`, `scripts/photon_sideband_eveto_scan.py`; the GUNDAM
+  files are `binnings/binning_PhotonSidebandVisE{Nominal,}.txt`, the plain one with each bin halved),
   diagnostic second variable
-  `reco_leading_photon_energy` (needed only for the single-variable bug), outputs
+  `reco_leading_photon_energy` (bins from 300 MeV; needed only for the single-variable bug), outputs
   `variation_splines_photon_sideband{,_nue}.root` and `photon_sideband_varsys.root`. Their input
   and splines paths are `CHANGE_ME` placeholders: set them to a production that has the tree
   (v31 does not). Step 4 grafts `events/NuMIFull/photon_sideband_variationTree` with
@@ -613,7 +621,11 @@ Notify on both success and failure. A silent failure is worse than a noisy one.
   `scripts/in_sl7.sh 'python3 scripts/regression/run_chain.py run --ref <sha>|WORKTREE --tier quick|full'`
   (quick ~2.5 min: selection + run_systematics; full ~6 min: + phase 1 check, phase 2 with the
   production splines, merge B, stages 5-7), then `python3 scripts/regression/compare.py <runA> <runB>`
-  (exit 0 = identical). Run it before and after C++/config/stage-script changes. Compare against
+  (exit 0 = identical). Run it before and after C++/config/stage-script changes. To check that a code
+  change alone changes nothing, run the new build on the reference's configs: `git archive <sha>
+  selection/toml systematics/toml | tar -x -C <dir>` and `run ... --configs-from <dir>`. The phase 1
+  check takes its samples from the checked [[sys]]'s ordinate and points (cv up to v32, null from v33;
+  both are pinned). Compare against
   the approved reference `<root>/reference/<tier>/current`. Only after the owner approves the
   differences, run `run_chain.py accept <run> --note "..."` (`--dry-run` first): it updates the
   reference and appends to the git-tracked `scripts/regression/CHANGELOG.md`. Never `accept` on
@@ -712,7 +724,18 @@ Notify on both success and failure. A silent failure is worse than a noisy one.
   ~15% above NuMIFull above 1.4 GeV (~4 sigma); the CV alone is ~8% low below 1.1 GeV and matches NuMIFull
   (not the variations) above 1.4 GeV. Splines (var/CV) get ~+7% (low bins) and ~+13% (top bin) for nearly
   every variation. Ask the CV sample's producer whether it differs (flux/generator/reco version).
-- TODO (v32, 2026-11-10, owner deciding the method): the MAIN det-var CV
+- RESOLVED for v33 (owner, 2026-12-18): the MAIN-set detector splines use the `null` sample as the
+  ordinate instead of `cv` (null = scrubbed + nominal detector settings, shares events with the
+  variations). Changed in `NuMI_nue_gundam.toml`, `NuMI_nue_sideband_phase1.toml` and
+  `NuMI_nue_sideband_phase2.toml`: every variation `[[sys]]` has `ordinate = 'null'` and `null` as its
+  nsigma=0 point, and the `null` `[[sys]]` (null/null = 1) is removed, so there are 15 variation dials.
+  `cv` stays in `[variations].keys` (its histogram is filled, unused). The main shower scale is
+  rebuilt from the Null files (`selection_shower_scale.toml` sample path -> `dcarber/.../Null`,
+  `pot_csv_alias` shower_scale_up/down -> `null`), so its ratio stays same-events/same-events. The
+  NUE set is unchanged (ordinate `NuMI_nue`, which shares events with its variations; its `null` dial
+  stays). The regression sandbox pins 10 null files and checks `spline_keys = [induction_high, null]`.
+  Background (kept for reference):
+- (was TODO, v32, 2026-11-10) the MAIN det-var CV
   (`spine/NuMI/Nu_det_sys/CV`) shares 0% of its generated interactions with the main variations, which
   share 62-86% with each other (matched on Evt + true_neutrino_energy; the nue set's NuMI_nue DOES share
   with its variations). So every main spline (selected AND sidebands) carries the CV's independent
@@ -776,45 +799,20 @@ Notify on both success and failure. A silent failure is worse than a noisy one.
   284 NuMI_nue signal entries, max |diff| 0. Bins are [low, high); stage 5's searchsorted differs only
   for an energy exactly on a bin edge, and it crashes above the top edge (selection gives 1).
   Tests: `scripts/test_make_ppfx_header.py`.
-
-## Where we left off (2026-10-09)
-
-Read this first in a new session. The previous session was started from
-`/exp/icarus/app/users/micarrig`, so it cannot be resumed from this directory.
-
-Built and tested (all `python3 -m pytest batch -q`, 135 tests pass):
-- `medulla.py --yes` and `--dry-run` (tests in `batch/test_dry_run.py`); `merge_list.py --tags/--no-varsys`.
-- `scripts/in_sl7.sh` (run one command in the SL7 container with the medulla environment).
-- `scripts/guard_bash.py` + `.claude/settings.local.json` (hook, allow/ask/deny rules) and the
-  `/medulla-stage` skill. The hook was written but had NOT fired yet in the old session (the
-  `.claude/` dir did not exist at its start). First thing to do here: type `/hooks`, look for
-  PreToolUse > Bash > `guard_bash.py`, then run `echo pkill -f nothing-here`; it must be denied.
-- Plotting: `analysis/efficiency_analysis_allTree.toml` (no `NuMIFullNonSel`),
-  `analysis/efficiency_analysis_trueSignalTree.toml` (`true_signal` + `true_signal_nonmatched`),
-  and `analysis/plotEfficiencyCLI.py --dry-run`. Both dry-runs work. The REAL plotting is run by the
-  owner on a bigger-memory server, not here (two earlier attempts here were killed; the node has ~11 GB).
-  Leftovers I created: `plots_v30/` (empty dirs and two `.log` files) in `nuESpine/`.
-- Dry-runs against the existing v30 project worked (launch, phase 1, phase 2). v30 has one stub
-  pair (job 2854: 436 and 423 byte outputs) and one pending job; phase 2 is 2472/2472 complete.
-  Creation dry-runs for `nueCCInclusiveSpine31` and `nueCCInclusiveSpine_nue31` worked; neither exists yet.
-
-Not verified / open:
-- A container dry-run of `merge_list.py` on v30 was interrupted when the session ended, and the
-  node may have frozen around it (cause unknown). The owner was going to reproduce it by hand.
-  `merge_list.py` copies the 354 MB `project.db` and stats every output on PNFS; it has no `--dry-run`.
-  A leftover `project_merge_tmp.db` may exist in an old scratch directory (do not delete it unasked).
-- `NuMI_nue_gundam.toml` `splines_file_nue` still points at the v30 path; it must be the nue31
-  project's `variation_splines.root` before stage 4.
-- `--lifetime`: `medulla.py` always sends `--expected-lifetime=1h` (its default, not jobsub's).
-- `PushNotification` reaching the phone (needs Remote Control) has not been tested.
-
-Next steps, in order:
-1. Verify the guard hook is loaded (above).
-2. Try `/medulla-stage 1 nueCCInclusiveSpine31` (it should stop at the dry-run and ask).
-3. Write the plotting runbook for the bigger server: pixi env at `spineplot/.pixi/envs/default`,
-   input `merged_v30.root`, the two TOMLs, output `plots_v30/efficiency_<tree>/`, and a leaner
-   loading step. Later: error-bar version (`efficiency_withError.toml`, needs the file after
-   stage 5) and the neutrino-type breakdown (`efficiency_recoInt.toml`).
-4. Add `--dry-run` to `merge_list.py`; a preflight script (branch pushed, node memory); GUNDAM fit
-   commands are still undocumented.
-Leave unrelated modified or untracked files alone (see Git).
+- DONE 2026-12-18 (local; grid needs it pushed): new branches in every interaction tree of all 7
+  selection TOMLs: `electron_q2`, `electron_w` (from the leading electron: E_nu = visible energy,
+  Q^2 = 2E_nu(E_e - p_e cos theta_beam) - m_e^2, W^2 = M_N^2 + 2M_N(E_nu - E_e) - Q^2, M_N = 0.93892;
+  GeV/GeV^2; NaN without an electron, i.e. in the sidebands) and `hadronic_w` (invariant mass of the
+  visible final-state particles other than e/mu, momentum magnitude from `pvars::energy`; defined in
+  the sidebands too), all `type = "both"` (`reco_*` and `true_*`; compare with `true_momentum_transfer`
+  and `true_hadronic_invariant_mass`). `vertex_x/y/z` added to the 4 `selection_nue.toml` trees that
+  lacked them. C++ in `selection/include/variables.h`.
+- FIXED 2026-12-18: `REGISTER_CUT_SCOPE` (`selection/include/framework.h`) had lost its
+  `RegistrationScope::MCTruth` branch in a develop merge (upstream added it in cbdd6d4), so NO
+  `type = "mctruth"` cut was ever registered ("Function mctruth_iscc is not registered") and all 14
+  `selection/test/` tests silently SKIPPED. Restored; 14/14 pass. The analysis TOMLs use no mctruth cuts
+  (only mctruth branches), so production outputs are unaffected.
+- Still open from the 2026-10-09 setup session: `PushNotification` reaching the phone (needs Remote
+  Control) has never been tested; a leftover `project_merge_tmp.db` may sit in an old scratch dir (do not
+  delete it unasked); ideas not done: a preflight script (branch pushed = local HEAD, node memory) and
+  documenting the GUNDAM fit commands.

@@ -1123,6 +1123,92 @@ namespace vars
         return open_angle;
     }
     REGISTER_VAR_SCOPE(RegistrationScope::Both, ele_beam_open_angle, ele_beam_open_angle);
+
+    /**
+     * @brief Four-momentum transfer Q^2 (GeV^2) from the leading electron.
+     * @details Q^2 = 2 E_nu (E_e - p_e cos(theta)) - m_e^2, with E_nu the
+     * visible energy (@ref visible_energy), E_e and p_e the leading electron's
+     * total energy and momentum, and theta its angle to the beam
+     * (@ref ele_beam_open_angle, which is already a cosine).
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to apply the variable on.
+     * @return Q^2 in GeV^2, or NaN if there is no leading electron.
+     */
+    template<class T>
+    double electron_q2(const T & obj)
+    {
+        size_t i = selectors::leading_electron(obj);
+        if (i == kNoMatch) return kNoMatchValue;
+        const auto & p = obj.particles[i];
+        double enu = visible_energy(obj);
+        double ee = pvars::energy(p) / 1000.0;
+        double me = pvars::mass(p) / 1000.0;
+        double pe = std::sqrt(std::max(ee * ee - me * me, 0.0));
+        double cos_theta = ele_beam_open_angle(obj);
+        if(!std::isfinite(enu) || !std::isfinite(ee) || !std::isfinite(cos_theta)) return kNoMatchValue;
+        return 2.0 * enu * (ee - pe * cos_theta) - me * me;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, electron_q2, electron_q2);
+
+    /**
+     * @brief Hadronic invariant mass W (GeV) from the leading electron.
+     * @details W^2 = M_N^2 + 2 M_N (E_nu - E_e) - Q^2, with M_N the average
+     * nucleon mass, E_nu the visible energy and Q^2 from @ref electron_q2.
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to apply the variable on.
+     * @return W in GeV, or NaN if there is no leading electron or W^2 < 0.
+     */
+    template<class T>
+    double electron_w(const T & obj)
+    {
+        constexpr double kNucleonMass = 0.93892; // GeV, average of p and n
+        double q2 = electron_q2(obj);
+        if(!std::isfinite(q2)) return kNoMatchValue;
+        size_t i = selectors::leading_electron(obj);
+        double ee = pvars::energy(obj.particles[i]) / 1000.0;
+        double w2 = kNucleonMass * kNucleonMass + 2.0 * kNucleonMass * (visible_energy(obj) - ee) - q2;
+        if(!(w2 >= 0)) return kNoMatchValue;
+        return std::sqrt(w2);
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, electron_w, electron_w);
+
+    /**
+     * @brief Invariant mass W (GeV) of the visible hadronic final state.
+     * @details Sums the four-momenta (total energy and momentum) of all
+     * final-state particles (@ref pcuts::final_state_signal) other than
+     * electrons and muons (protons with their full energy, mass included).
+     * Defined without a lepton, so it also works in the
+     * NC/photon sidebands. Invisible particles (neutrons) are missed.
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to apply the variable on.
+     * @return W in GeV, or NaN if there are no such particles.
+     */
+    template<class T>
+    double hadronic_w(const T & obj)
+    {
+        double e(0), px(0), py(0), pz(0);
+        size_t n(0);
+        for(const auto & p : obj.particles)
+        {
+            if(!pcuts::final_state_signal(p)) continue;
+            if(pvars::pid(p) == pvars::kElectron || pvars::pid(p) == pvars::kMuon) continue;
+            // Momentum magnitude from medulla's own energy (pvars::energy, which
+            // applies the KE method and shower scale), direction from SPINE's
+            // momentum vector, so E and p are consistent.
+            double pe = pvars::energy(p), m = pvars::mass(p);
+            double dx = pvars::px(p), dy = pvars::py(p), dz = pvars::pz(p);
+            double dn = std::sqrt(dx * dx + dy * dy + dz * dz);
+            if(!std::isfinite(pe) || !std::isfinite(dn) || dn <= 0) continue;
+            double pmag = std::sqrt(std::max(pe * pe - m * m, 0.0));
+            e += pe; px += pmag * dx / dn; py += pmag * dy / dn; pz += pmag * dz / dn;
+            ++n;
+        }
+        if(n == 0) return kNoMatchValue;
+        double m2 = e * e - (px * px + py * py + pz * pz);
+        if(!(m2 >= 0)) return kNoMatchValue;
+        return std::sqrt(m2) / 1000.0;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::Both, hadronic_w, hadronic_w);
     
     template<class T>
     double pi0_invariant_mass(const T & obj)

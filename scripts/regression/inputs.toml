@@ -15,7 +15,7 @@
 #            main     -> NuMIFull: systematics, phase 2, merge B, stages 5/6
 #            nue      -> nue project nominal (selection + systematics only)
 #            merge    -> selection only, goes into merge B (data, beam-off, rock)
-#            spline   -> phase 1 spline check (one variation + the cv)
+#            spline   -> phase 1 spline check (one variation + null, the ordinate)
 #            g4       -> g4 project: systematics, stage 5 (events/g4 selected), stage 6
 
 [[input]]
@@ -71,13 +71,23 @@ files = ["/pnfs/icarus/persistent/users/dcarber/spine/NuMI_Nue_det_sys_flat_cafs
 tiers = ["quick", "full"]
 role = "nue"
 
-# Phase 1 spline check: one variation and the cv of the main set. The [[sys]]
-# entry checked is the one in the main systematics TOML whose points use only
-# these two keys (spline_sys below).
+# Phase 1 spline check: one variation and the null sample, the ordinate of the
+# main set since v33 (2026-12-18; the cv shares no events with the variations).
+# The [[sys]] entry checked is the one in the main systematics TOML whose points
+# use only these two keys (spline_sys below). The cv stays pinned: its selection
+# still runs, it is just not used for splines.
 [[input]]
 label = "induction_high"
 toml = "selection/toml/icarus_nueCC_inclusive_2026/selection.toml"
 sample = "induction_high"
+nfiles = 10
+tiers = ["full"]
+role = "spline"
+
+[[input]]
+label = "null"
+toml = "selection/toml/icarus_nueCC_inclusive_2026/selection.toml"
+sample = "null"
 nfiles = 10
 tiers = ["full"]
 role = "spline"
@@ -104,7 +114,7 @@ sys_main = "systematics/toml/NuMI_nue_gundam.toml"
 sys_nue = "systematics/toml/NuMI_nueEnhanced_gundam.toml"
 sys_g4 = "systematics/toml/NuMI_g4_gundam.toml"
 # Phase 1 check: [variations].keys and [[sys]] are cut to these.
-spline_keys = ["induction_high", "cv"]
+spline_keys = ["induction_high", "null"]
 spline_sys = "induction_high"
 # Phase 2 uses the production splines (real statistics), copied by `prepare`.
 splines_main = "/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine32/variation_splines.root"

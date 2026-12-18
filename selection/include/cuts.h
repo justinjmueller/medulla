@@ -991,6 +991,28 @@ namespace cuts
     }
     REGISTER_CUT_SCOPE(RegistrationScope::Both, leading_ele_energy_cut, leading_ele_energy_cut);
 
+    /**
+     * @brief Veto on the leading electron's total energy: the exact negation
+     * of @ref leading_ele_energy_cut.
+     * @details Passes when there is no electron, when the leading electron's
+     * energy is NaN, or when its total energy (KE + mass, @ref pvars::energy)
+     * is at or below the threshold. Uses the same leading-electron definition
+     * (any electron, highest KE) and energy definition as the signal
+     * selection, so a control region using this veto with the same threshold
+     * is orthogonal to it by construction.
+     * @param obj the interaction to select on.
+     * @param params the total energy threshold (MeV).
+     * @return true if the interaction has no leading electron above threshold.
+     */
+    template<class T>
+    bool leading_ele_energy_veto(const T & obj, std::vector<double> params={25.0})
+    {
+        if(params.size() != 1)
+            throw std::invalid_argument("leading_ele_energy_veto requires exactly the energy threshold");
+        return !leading_ele_energy_cut(obj, params);
+    }
+    REGISTER_CUT_SCOPE(RegistrationScope::Both, leading_ele_energy_veto, leading_ele_energy_veto);
+
     template<class T>
     bool leading_photon_energy_cut(const T & obj, std::vector<double> params={25.0})
     {

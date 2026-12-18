@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import uproot
 
-BINS = np.array([0.0, 0.81, 1.1, 1.4, 5.0])
+BINS = np.array([0.0, 0.68, 0.96, 1.3, 5.0])
 STD = ['induction_high', 'induction_low', 'coherent_high', 'coherent_low', 'intrinsic_high', 'intrinsic_low',
        'lifetime_high', 'lifetime_low', 'scintillation', 'wire_gap', 'yz_uniformity', 'cathode_bend', 'null']
 KEY = ['Evt', 'true_neutrino_energy']

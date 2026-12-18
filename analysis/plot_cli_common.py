@@ -19,6 +19,7 @@ separate --tree/--groups flag.
 import argparse
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,9 @@ def build_parser(description, default_figures, with_sys_set=False):
     p.add_argument('--dry-run', action='store_true',
                    help='Print what would be loaded and written, then exit. Opens no '
                         'ROOT file and creates nothing.')
+    p.add_argument('--low-memory', action='store_true',
+                   help='Load only the branches the requested figures need, and no '
+                        'systematics trees. Refuses figures that draw a systematic band.')
     if with_sys_set:
         p.add_argument('--systematics-set', default=None,
                        help='Name of a set in --sets-file; overrides the `systematics` '
@@ -77,10 +81,89 @@ def load_set(sets_file, name):
     return sets[name]
 
 
+# Artist keys that name a [variables] entry, for the types --low-memory supports.
+_VARIABLE_KEYS = ('variable', 'xvariable', 'yvariable')
+_LOW_MEMORY_TYPES = {'SpineSpectra1D', 'SpineSpectra2D', 'SpineSpectraCutFlow',
+                     'SpineSpectraNMinus1', 'LeadingParticleConfusion'}
+
+
+def _names(expression):
+    """Identifiers in a cut/mask/precompute expression (a superset of its branches)."""
+    return set(re.findall(r'[A-Za-z_]\w*', str(expression)))
+
+
+def low_memory_config(cfg, figures):
+    """
+    Reduce a loaded analysis-TOML dict to what `figures` need: those figures,
+    their variables, no systematics, and per sample only the needed
+    `precompute` entries and `branches`. `branches` may still hold names that
+    are not in the file (see keep_available_branches). Mutates and returns
+    cfg. Raises SystemExit for figures it cannot make unchanged. No I/O.
+    """
+    defined = {f['name']: f for f in cfg.get('figure', [])}
+    variables, needed, problems = set(), {cfg['analysis']['category_branch']}, []
+    for name in figures:
+        if name not in defined:
+            problems.append(f'{name}: not a [[figure]] in the TOML')
+            continue
+        for art in defined[name].get('artists', []):
+            error = art.get('draw_kwargs', {}).get('draw_error')
+            if art['type'] not in _LOW_MEMORY_TYPES:
+                problems.append(f"{name}: artist type {art['type']} is not supported")
+            elif error:
+                problems.append(f"{name}: draws the '{error}' error band, which needs the systematics trees")
+            variables |= {art[key] for key in _VARIABLE_KEYS if key in art}
+            for cut in art.get('cuts', {}):
+                needed |= _names(cut)
+            if art['type'] == 'LeadingParticleConfusion':
+                needed |= {f'true_pdg_from_reco_{p}' for p in ('photon', 'ele', 'muon', 'pion', 'proton')}
+    problems += [f'variable {v} is not defined in the TOML'
+                 for v in sorted(variables - set(cfg.get('variables', {})))]
+    if problems:
+        raise SystemExit('[ERROR] --low-memory cannot make:\n  ' + '\n  '.join(problems))
+
+    cfg['figure'] = [f for f in cfg['figure'] if f['name'] in figures]
+    cfg['variables'] = {k: v for k, v in cfg['variables'].items() if k in variables}
+    cfg['analysis'].pop('binned_covariance_systematic', None)
+    for var in cfg['variables'].values():
+        needed |= {var['key']} | _names(var.get('mask') or '')
+
+    for sample in cfg['samples'].values():
+        want = needed | _names(sample.get('presel') or '')
+        if sample.get('weight_branch'):
+            want.add(sample['weight_branch'])
+        # Backwards, because an expression may use entries defined before it.
+        precompute = []
+        for key, expression in reversed(list((sample.get('precompute') or {}).items())):
+            if key in want:
+                precompute.append((key, expression))
+                want |= _names(expression)
+        sample['precompute'] = dict(reversed(precompute))
+        sample['branches'] = sorted(want)
+        sample['systematics'] = []
+        sample['print_sys'] = False
+    return cfg
+
+
+def keep_available_branches(cfg, input_path):
+    """Drop names that are not branches of the sample's trees (precomputed
+    columns, function names). Reads only the tree headers."""
+    import uproot
+    with uproot.open(input_path) as rf:
+        for sample in cfg['samples'].values():
+            for tree in sample['trees']:
+                present = set(rf[f"events/{sample['key']}/{tree}"].keys())
+                sample['branches'] = [b for b in sample['branches'] if b in present]
+
+
 def dry_run(args):
     """Report the plan without opening the input file (no data is loaded)."""
     import toml
     cfg = toml.load(args.toml)
+    if getattr(args, 'low_memory', False):
+        low_memory_config(cfg, args.figures)
+        print('[DRY RUN] Low memory: no systematics trees; the branch counts below may '
+              'include a few names that are not in the file')
     inp = Path(args.input)
     size = f'{inp.stat().st_size / 1e9:.1f} GB' if inp.exists() else 'MISSING'
     out = Path(args.output_dir)
@@ -205,22 +288,33 @@ def run_figures(args):
     from analysis import Analysis
     from utilities import relayout_figure
 
+    low_memory = getattr(args, 'low_memory', False)
+    if low_memory:  # refuse unsupported figures before creating anything
+        import toml
+        low_memory_config(toml.load(args.toml), args.figures)
+
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'png').mkdir(exist_ok=True)
     (out / 'pkl').mkdir(exist_ok=True)
 
-    # If a systematics set was chosen, write a temp TOML with the overridden
-    # `systematics` lists and hand that to Analysis. The original is untouched.
+    # For a systematics set or --low-memory, write a temp TOML with the changed
+    # config and hand that to Analysis. The original is untouched.
     toml_for_analysis = args.toml
     tmp_toml = None
-    if getattr(args, 'systematics_set', None):
+    if getattr(args, 'systematics_set', None) or low_memory:
         import toml as _toml
         cfg = _toml.load(args.toml)
-        knobs = load_set(args.sets_file, args.systematics_set)
-        n = apply_systematics_set(cfg, knobs)
-        print(f'[INFO] -- systematics set {args.systematics_set}: {len(knobs)} names '
-              f'applied to {n} artist(s)', flush=True)
+        if getattr(args, 'systematics_set', None):
+            knobs = load_set(args.sets_file, args.systematics_set)
+            n = apply_systematics_set(cfg, knobs)
+            print(f'[INFO] -- systematics set {args.systematics_set}: {len(knobs)} names '
+                  f'applied to {n} artist(s)', flush=True)
+        if low_memory:
+            low_memory_config(cfg, args.figures)
+            keep_available_branches(cfg, args.input)
+            print('[INFO] -- low memory: no systematics trees; branches per sample: '
+                  + ', '.join(f"{k} {len(v['branches'])}" for k, v in cfg['samples'].items()), flush=True)
         fd = tempfile.NamedTemporaryFile('w', suffix='.toml', delete=False, dir=out)
         _toml.dump(cfg, fd)
         fd.close()
@@ -262,6 +356,10 @@ def run_figures(args):
             pass
     print(f'[INFO] -- Done. {len(args.figures) - len(failed)}/{len(args.figures)} '
           f'figures written to {out}')
+    if low_memory:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6  # kB on Linux
+        print(f'[INFO] -- Peak memory: {peak:.2f} GB')
     return failed
 
 

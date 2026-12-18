@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Does the photon sideband gain from allowing soft primary reco electrons? (NuMIFull nominal MC)
 
-Read-only. The current photon_sideband requires no primary reco electron at all
-(no_electrons, threshold 0) plus a leading photon > 400 MeV with primary softmax > 0.95, after
+Read-only. The current photon_sideband requires no primary reco electron >= 300 MeV
+(no_electrons, threshold 300) plus a leading photon > 300 MeV with primary softmax > 0.95, after
 fiducial, flash, containment and no_muons. This scans the electron-veto threshold T: the event
 passes if it has no primary reco electron with KE >= T. Any T <= 300 MeV stays orthogonal to the
 signal region, which needs a leading electron > 300 MeV (checked below as overlap_SR).
@@ -37,9 +37,9 @@ TREE = 'events/NuMIFull/all'
 PRIMARY_SOFTMAX = 0.95
 ELECTRON_SOFTMAX = 0.6
 SR_THRESHOLD = 300.0      # MeV, the signal-region electron threshold
-PHOTON_SB = 400.0         # MeV, @photon_sb_threshold
+PHOTON_SB = 300.0         # MeV, @photon_sb_threshold
 VETOES = [0.0, 50.0, 100.0, 200.0, 300.0]
-EVIS_BINS = [0.0, 0.81, 1.1, 1.4, 5.0]  # GeV, the photon sideband fit binning
+EVIS_BINS = [0.0, 0.68, 0.96, 1.3, 5.0]  # GeV, the photon sideband fit binning
 BKG = [1, 2, 3, 4]
 MODES = [(0, 'QE'), (1, 'RES'), (2, 'DIS'), (3, 'COH'), (10, 'MEC')]
 FLAGS = ['reco_fiducial_cut', 'reco_flash_cut', 'reco_containment_cut', 'reco_no_muons']

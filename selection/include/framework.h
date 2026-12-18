@@ -325,6 +325,12 @@ namespace                                                                       
             CutFactoryRegistry<MatchedInteraction>::instance().register_fn(                \
                 "matched_" #name, bind<+fn<MatchedInteraction>, MatchedInteraction, bool>  \
             );                                                                             \
+        /* GENIE-level cuts, looked up as "mctruth_<name>" in framework.cc. Added   */     \
+        /* upstream in cbdd6d4; lost here in a develop merge (restored 2026-12-18). */     \
+        if constexpr((scope)==RegistrationScope::MCTruth)                                  \
+            CutFactoryRegistry<MCTruth>::instance().register_fn(                           \
+                "mctruth_" #name, bind<+fn<MCTruth>, MCTruth, bool>                        \
+            );                                                                             \
         return true;                                                                       \
     }();                                                                                   \
 }                                                                                          \

@@ -32,7 +32,7 @@ ALIAS = {'recombination_residual': 'recombination', 'shower_scale_up': 'cv', 'sh
 VARS = ['induction_high', 'induction_low', 'coherent_high', 'coherent_low', 'intrinsic_high', 'intrinsic_low',
         'lifetime_high', 'lifetime_low', 'scintillation', 'wire_gap', 'yz_uniformity', 'cathode_bend',
         'recombination_residual', 'shower_scale_up', 'shower_scale_down', 'null']
-BINS = np.array([0.0, 0.81, 1.1, 1.4, 5.0])
+BINS = np.array([0.0, 0.68, 0.96, 1.3, 5.0])
 SCALE = 2.5e20
 
 

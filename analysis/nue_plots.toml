@@ -347,6 +347,13 @@ nbins = 5
 range = [0.0, 5.0]
 xlabel = 'Number of Protons'
 
+# NaN (no reco proton, ~20% of selected MC) is left out of the histogram.
+[variables.reco_leading_proton_p]
+key = 'reco_leading_proton_p'
+nbins = 30
+range = [0.0, 1500.0]
+xlabel = 'Reco Leading Proton Momentum [MeV/c]'
+
 [variables.reco_electron_multiplicity]
 key = 'reco_electron_multiplicity'
 nbins = 5
@@ -946,6 +953,24 @@ show_component_percentage = true
 invert_stack_order = true
 draw_error = 'total'
 
+# Figure 24b: reco leading proton momentum
+[[figure]]
+name = 'reco_leading_proton_p'
+type = 'SimpleFigure'
+style = 'basic_icarus'
+
+[[figure.artists]]
+type = 'SpineSpectra1D'
+variable = 'reco_leading_proton_p'
+
+[figure.artists.draw_kwargs]
+ratio_scatter_label = 'data'
+make_ratio_plot = true
+show_component_number = true
+show_component_percentage = true
+invert_stack_order = true
+draw_error = 'total'
+
 # Figure 25: reco number of electrons
 [[figure]]
 name = 'reco_electron_multiplicity'
@@ -1459,3 +1484,15 @@ yvariable = 'true_nu'
 invert_stack_order = true
 logz = true
 draw_bin_counts = true
+
+# Figure: true vs reco type of the leading reco particle of each type (selected MC).
+# Each reco column is normalized to 100% (purity). Raw MC counts; set weighted = true
+# for PPFX + POT weights. Optional: groups = [0] for signal only.
+[[figure]]
+name = 'leading_particle_confusion'
+type = 'SimpleFigure'
+style = 'basic_icarus'
+
+[[figure.artists]]
+type = 'LeadingParticleConfusion'
+samples = ['NuMIFull']

@@ -16,7 +16,7 @@ greater_than = 1.0
 pi0_invariant_mass_low = 100.0
 pi0_invariant_mass_high = 180.0
 electron_threshold_sb = 100.0
-photon_sb_threshold = 400.0
+photon_sb_threshold = 300.0
 
 
 [general]
@@ -40,11 +40,15 @@ fsthresh = [
     "@electron_threshold_sb"
 ]
 
-# CV sample used for ±0.83% shower energy scale systematic (π⁰-constrained).
+# Null sample used for ±0.83% shower energy scale systematic (π⁰-constrained).
 # Both up/down trees share this single loader so files are read only once.
+# Null, not the CV (v33, 2026-12-18): the main detector splines use null as the
+# ordinate (the CV shares no events with the variations), and the shower-scale
+# ratio must be same-events/same-events, so it is built from the null files too.
+# POT: pot_csv_alias shower_scale_up/down = 'null' in NuMI_nue_gundam.toml.
 [[sample]]
 name = "shower_scale"
-path = "/pnfs/icarus/persistent/users/spine/NuMI/Nu_det_sys/CV/*.root"
+path = "/pnfs/icarus/persistent/users/dcarber/spine/NuMI_Nu_det_sys_flat_cafs/Null/*.flat.root"
 ismc = true
 tag = "detector_variation"
 disable = false
@@ -123,6 +127,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -278,6 +285,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -427,6 +437,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -576,6 +589,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -672,7 +688,7 @@ cut = [
     { name = "flash_cut",                  type = "reco", parameters = [ "@flash_low_t", "@flash_high_t" ] },
     { name = "containment_cut",            type = "reco" },
     { name = "no_muons",                   type = "reco", parameters = [ "@muon_threshold" ] },
-    { name = "no_electrons",               type = "reco", parameters = [ 0.0 ] },
+    { name = "leading_ele_energy_veto",    type = "reco", parameters = [ "@electron_threshold" ] },
     { name = "leading_photon_energy_cut",  type = "reco", parameters = [ "@photon_sb_threshold" ] },
     { name = "photon_primary_softmax_cut", type = "reco", parameters = [ "@primary_softmax", "@greater_than" ] },
 ]
@@ -729,6 +745,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -825,7 +844,7 @@ cut = [
     { name = "flash_cut",                  type = "reco", parameters = [ "@flash_low_t", "@flash_high_t" ] },
     { name = "containment_cut",            type = "reco" },
     { name = "no_muons",                   type = "reco", parameters = [ "@muon_threshold" ] },
-    { name = "no_electrons",               type = "reco", parameters = [ 0.0 ] },
+    { name = "leading_ele_energy_veto",    type = "reco", parameters = [ "@electron_threshold" ] },
     { name = "leading_photon_energy_cut",  type = "reco", parameters = [ "@photon_sb_threshold" ] },
     { name = "photon_primary_softmax_cut", type = "reco", parameters = [ "@primary_softmax", "@greater_than" ] },
 ]
@@ -882,6 +901,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },

@@ -8,7 +8,7 @@ that ratio within a window around the peak (default 0.5-1.5, to drop
 mismatched photons); its error is 1.2533 * sigma / sqrt(n).
 
 Use a tree WITHOUT a reco photon-energy cut (nc_sideband) to avoid threshold
-bias; photon_sideband (reco photon > 400 MeV) is biased near the threshold.
+bias; photon_sideband (reco photon > 300 MeV) is biased near the threshold.
 
     spineplot/.pixi/envs/default/bin/python analysis/photonEnergyScaleCheck.py \
         [--stage0 .../merged_stage0_v32.root] [--tree nc_sideband] [--outdir plots_v32/photon_sideband_detsys]

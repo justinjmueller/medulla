@@ -89,6 +89,15 @@ def cmd_prepare(a):
         fail(f'--add needs an existing {manifest_path}')
     dest.mkdir(parents=True, exist_ok=True)
     manifest = toml.load(manifest_path) if a.add else {'input': [], 'chain': dict(spec['chain'])}
+    if a.add:
+        # Settings (spline_keys, seed, ...) follow inputs.toml; the pinned splines
+        # files (splines_main/_nue and their _source) never change once copied.
+        for key, value in spec['chain'].items():
+            if key in ('splines_main', 'splines_nue'):
+                continue
+            if manifest['chain'].get(key) != value:
+                info(f"chain.{key}: {manifest['chain'].get(key)!r} -> {value!r}")
+                manifest['chain'][key] = value
     pinned = {i['label'] for i in manifest['input']}
     for inp in spec['input']:
         if inp['label'] in pinned:
@@ -185,7 +194,10 @@ class Chain:
         self.a, self.tree, self.m, self.label = a, tree, manifest, label
         self.chain = manifest['chain']
         self.out = a.root / label / a.tier
-        self.cfg_root = tree.src if a.configs_from_ref else REPO
+        if a.configs_from:
+            self.cfg_root = a.configs_from.resolve()
+        else:
+            self.cfg_root = tree.src if a.configs_from_ref else REPO
         self.timings = {}
 
     def log_path(self, step):
@@ -237,7 +249,19 @@ class Chain:
     def phase1(self, dirs):
         d = self.out / 'phase1'
         d.mkdir()
-        keys = self.chain['spline_keys']
+        # The samples the checked [[sys]] needs (its ordinate and points), from the
+        # config in use, so a config with ordinate cv (<= v32) and one with null
+        # (v33 on) both work against the same pinned inputs.
+        sys_cfg = toml.load(self.cfg_root / self.chain['sys_main'])
+        block = [s for s in sys_cfg.get('sys', []) if s.get('name') == self.chain['spline_sys']]
+        if len(block) != 1:
+            fail(f"[[sys]] {self.chain['spline_sys']} not found exactly once in {self.chain['sys_main']}")
+        keys = list(dict.fromkeys([block[0]['ordinate']] + list(block[0]['points'])))
+        missing = [k for k in keys if k not in dirs]
+        if missing:
+            fail(f'phase 1 check needs samples {missing}, which are not pinned (run prepare --add)')
+        if keys != list(self.chain.get('spline_keys', keys)):
+            info(f"phase 1 keys from the config: {keys} (inputs.toml spline_keys: {self.chain.get('spline_keys')})")
         self.run('phase1_merge', ['hadd', '-f', d / 'merged_stage0.root'] + [dirs[k] / 'output.root' for k in keys], d)
         cfg = utilities.make_phase1_cfg(self.cfg_root / self.chain['sys_main'], 'merged_stage0.root')
         cfg['variations']['keys'] = keys
@@ -488,6 +512,10 @@ def main():
     pr.add_argument('--jobs', type=int, default=4, help='make -j for a ref build')
     pr.add_argument('--build', type=Path,
                     help='with --ref WORKTREE: compile this checkout into DIR (incremental) instead of using build/')
+    pr.add_argument('--configs-from', type=Path,
+                    help='read selection/systematics TOMLs from this directory (a checkout or '
+                         '`git archive` export with the repo layout), e.g. to run a new build on '
+                         "the reference's old configs; overrides --configs-from-ref")
     pr.add_argument('--configs-from-ref', action='store_true',
                     help="use the ref's own selection/systematics TOMLs instead of this checkout's")
     pr.add_argument('--force', action='store_true', help='replace an existing run of the same ref and tier')

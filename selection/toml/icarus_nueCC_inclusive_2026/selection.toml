@@ -16,7 +16,7 @@ greater_than = 1.0
 pi0_invariant_mass_low = 100.0
 pi0_invariant_mass_high = 180.0
 electron_threshold_sb = 100.0
-photon_sb_threshold = 400.0
+photon_sb_threshold = 300.0
 
 
 [general]
@@ -258,6 +258,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -413,6 +416,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -561,6 +567,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -707,6 +716,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -856,6 +868,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },
@@ -956,7 +971,7 @@ cut = [
     { name = "flash_cut",                  type = "reco", parameters = [ "@flash_low_t", "@flash_high_t" ] },
     { name = "containment_cut",            type = "reco" },
     { name = "no_muons",                   type = "reco", parameters = [ "@muon_threshold" ] },
-    { name = "no_electrons",               type = "reco", parameters = [ 0.0 ] },
+    { name = "leading_ele_energy_veto",    type = "reco", parameters = [ "@electron_threshold" ] },
     { name = "leading_photon_energy_cut",  type = "reco", parameters = [ "@photon_sb_threshold" ] },
     { name = "photon_primary_softmax_cut", type = "reco", parameters = [ "@primary_softmax", "@greater_than" ] },
 ]
@@ -1013,6 +1028,9 @@ branch = [
     { name = "category",                  type = "true"    },
     { name = "momentum_transfer",        type = "true"},
     { name = "hadronic_invariant_mass",  type = "true"},
+    { name = "electron_q2",              type = "both"},
+    { name = "electron_w",               type = "both"},
+    { name = "hadronic_w",               type = "both"},
 
     { name = "vertex_distance",          type = "reco_particle", selector = "leading_electron" },
     { name = "ke",                       type = "both_particle", selector = "leading_electron" },

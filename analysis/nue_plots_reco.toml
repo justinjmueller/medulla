@@ -1462,3 +1462,15 @@ yvariable = 'true_nu'
 invert_stack_order = true
 logz = true
 draw_bin_counts = true
+
+# Figure: true vs reco type of the leading reco particle of each type (selected MC).
+# Each reco column is normalized to 100% (purity). Raw MC counts; set weighted = true
+# for PPFX + POT weights. Optional: groups = [0] for signal only.
+[[figure]]
+name = 'leading_particle_confusion'
+type = 'SimpleFigure'
+style = 'basic_icarus'
+
+[[figure.artists]]
+type = 'LeadingParticleConfusion'
+samples = ['NuMIFull']

@@ -8,6 +8,8 @@ Usage:
         --input /exp/icarus/data/users/micarrig/merged_v30.root \
         --output-dir plots_v30/selection
     python3 analysis/makeSelectionPlotsCLI.py ... --figures reco_nu true_nu --dry-run
+    # On a small node, for figures without a systematic band:
+    python3 analysis/makeSelectionPlotsCLI.py --low-memory --toml ... --figures leading_particle_confusion
 
 Each figure is saved as plot_<name>.png (300 dpi) and plot_<name>.pkl.
 """
@@ -64,6 +66,7 @@ DEFAULT_FIGURES = [
     'true_vs_reco_nu',
     'ele_diff',
     'angle_diff',
+    'leading_particle_confusion',
 ]
 
 

@@ -10,6 +10,7 @@ from spectra1d import SpineSpectra1D, SpineSpectraCutFlow, SpineSystematics, Spi
 from spectra2d import SpineSpectra2D
 from efficiency import SpineEfficiency
 from confusion import ConfusionMatrix
+from particle_confusion import LeadingParticleConfusion
 from roc import ROCCurve
 from ternary import Ternary
 from style import Style
@@ -219,6 +220,12 @@ class Analysis:
                             kwargs = {k : v for k, v in x.items() if k not in ['type', 'true_labels', 'predicted_labels', 'groups', 'draw_kwargs']}
                             art = ConfusionMatrix(restrict_categories, self._variables[x['true_labels']],
                                                   self._variables[x['predicted_labels']], **kwargs)
+                            self._figures[fig['name']].register_spine_artist(art, draw_kwargs=x.get('draw_kwargs', {}))
+                            self._artists.append(art)
+
+                        elif x['type'] == 'LeadingParticleConfusion':
+                            art = LeadingParticleConfusion(restrict_categories, x.get('samples', None),
+                                                           x.get('weighted', False), x.get('title', None))
                             self._figures[fig['name']].register_spine_artist(art, draw_kwargs=x.get('draw_kwargs', {}))
                             self._artists.append(art)
 

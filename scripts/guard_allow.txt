@@ -16,3 +16,6 @@
 # Put a note above each line saying why it is light. Examples (not active):
 #   # checkGundamDuplicates.py reads only the gundam trees (< 1 GB)
 #   python3 analysis/checkGundamDuplicates\.py [^ ]+\.root( [^ ]+)*
+
+# --low-memory loads only the needed branches, no systematics (confusion matrix alone: ~450 MB)
+python3 analysis/makeSelectionPlotsCLI\.py --low-memory --toml analysis/nue_plots(_reco)?\.toml [^;&|]+

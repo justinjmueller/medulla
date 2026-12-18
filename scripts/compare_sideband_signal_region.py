@@ -50,7 +50,7 @@ BRANCHES = ['true_category', 'true_interaction_mode', 'reco_visible_energy', 'tr
             'true_momentum_transfer', 'ppfx_cv_weight']
 CATNAMES = {1: r'other $\nu_e$ CC', 2: r'$\nu_\mu$ CC', 3: 'other CC', 4: 'NC', 5: 'cosmic', 6: 'other'}
 MODES = [(0, 'QE'), (10, 'MEC'), (1, 'RES'), (2, 'DIS'), (3, 'COH')]
-FITBINS = np.array([0.0, 0.81, 1.1, 1.4, 5.0])  # photon-sideband reco_visible_energy fit bins [GeV]
+FITBINS = np.array([0.0, 0.68, 0.96, 1.3, 5.0])  # photon-sideband reco_visible_energy fit bins [GeV]
 # (key, axis label, bin edges, positive-only: values <= 0 count as undefined)
 VARS = [('evis', 'Reco visible energy [GeV]', np.linspace(0, 4, 21), False),
         ('mpi0', r'Reco $\pi^0$ invariant mass [MeV]', np.linspace(0, 400, 21), True),
