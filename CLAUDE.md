@@ -360,10 +360,10 @@ Notes:
   and sees the output files, it is not updated by the grid.
 
 - Phase 2 reads the nue splines from `[variations] splines_file_nue` in the
-  `-V` TOML and copies that file into the jobs. `NuMI_nue_gundam.toml` currently
-  points it at an old project (`/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine30/`).
-  Before stage 4 it must be `<proj_nue>/variation_splines.root` (for version 31,
-  `/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine_nue_31/variation_splines.root`); show the owner
+  `-V` TOML and copies that file into the jobs. `NuMI_nue_gundam.toml` points it
+  at `/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine_nue_33/variation_splines.root`
+  (set for v33 on 2026-12-18; `splines_file` at `nueCCInclusiveSpine33`). It must be
+  `<proj_nue>/variation_splines.root` of the current version before stage 4; show the owner
   the line and the proposed change and wait before editing a shared TOML. The
   main splines come from `<proj>/variation_splines.root`, not from `splines_file`
   (that key is overwritten). `[input]`/`[output]` paths in these TOMLs are
@@ -479,8 +479,10 @@ Traps:
   diagnostic second variable
   `reco_leading_photon_energy` (bins from 300 MeV; needed only for the single-variable bug), outputs
   `variation_splines_photon_sideband{,_nue}.root` and `photon_sideband_varsys.root`. Their input
-  and splines paths are `CHANGE_ME` placeholders: set them to a production that has the tree
-  (v31 does not). Step 4 grafts `events/NuMIFull/photon_sideband_variationTree` with
+  and splines paths follow the v32 layout under `/exp/icarus/data/users/micarrig/`, set for v33
+  (2026-12-18): `merged_stage0_v33.root`, `merged_nue_stage0_v33.root`, `merged_final_v33.root`
+  (pre-stage-5) and `v33_sideband/variation_splines_photon_sideband{,_nue}.root`; outputs are
+  relative (run from `v33_sideband/`). Step 4 grafts `events/NuMIFull/photon_sideband_variationTree` with
   `--ref events/NuMIFull/photon_sideband`. `NuMI_nue_gundam.toml` has its `[[tree]]` blocks
   (NuMIFull add_weights; data/dataBeamOff/rock copy).
 - It overlaps `nc_sideband` (most events have >= 2 photons). They cannot both go into the
@@ -731,7 +733,11 @@ Notify on both success and failure. A silent failure is worse than a noisy one.
   nsigma=0 point, and the `null` `[[sys]]` (null/null = 1) is removed, so there are 15 variation dials.
   `cv` stays in `[variations].keys` (its histogram is filled, unused). The main shower scale is
   rebuilt from the Null files (`selection_shower_scale.toml` sample path -> `dcarber/.../Null`,
-  `pot_csv_alias` shower_scale_up/down -> `null`), so its ratio stays same-events/same-events. The
+  `pot_csv_alias` shower_scale_up/down -> `null`), so its ratio stays same-events/same-events.
+  Shower scale 1 sigma is +-1.66% (`shower_energy_scale` 1.0166/0.9834 in both shower-scale TOMLs; owner,
+  2026-12-18): 2x the 0.83% pi0-mass data/CV uncertainty from `analysis/pi0Calibration.ipynb`
+  (v32 ran with +-0.83%). The dial's +-2/3 sigma points scale that ratio linearly (3.3%, 5.0%). Not the
+  same as the 4.4% CV-vs-Recomb shift, which `selection*_recomb_residual.toml` undoes with 1.046. The
   NUE set is unchanged (ordinate `NuMI_nue`, which shares events with its variations; its `null` dial
   stays). The regression sandbox pins 10 null files and checks `spline_keys = [induction_high, null]`.
   Background (kept for reference):

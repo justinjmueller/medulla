@@ -40,7 +40,8 @@ fsthresh = [
     "@electron_threshold_sb"
 ]
 
-# CV sample used for ±0.83% shower energy scale systematic (π⁰-constrained).
+# CV sample used for the ±1.66% shower energy scale systematic (2x the 0.83% π⁰-mass
+# data/CV uncertainty from analysis/pi0Calibration.ipynb; v33, 2026-12-18; v32 used ±0.83%).
 # Both up/down trees share this single loader so files are read only once.
 [[sample]]
 name = "shower_scale"
@@ -57,7 +58,7 @@ isdata = false
 mode = "reco"
 add_systematics = true
 add_exposure = true
-shower_energy_scale = 1.0083
+shower_energy_scale = 1.0166
 cut = [
     { name = "no_cut",                    type = "reco" },
     { name = "fiducial_cut",              type = "reco" },
@@ -215,7 +216,7 @@ isdata = false
 mode = "reco"
 add_systematics = true
 add_exposure = true
-shower_energy_scale = 0.9917
+shower_energy_scale = 0.9834
 cut = [
     { name = "no_cut",                    type = "reco" },
     { name = "fiducial_cut",              type = "reco" },
@@ -372,7 +373,7 @@ issignal = true
 isdata = false
 mode = "true"
 add_systematics = true
-shower_energy_scale = 1.0083
+shower_energy_scale = 1.0166
 cut = [
     { name = "fiducial_cut",    type = "true" },
     { name = "has_particle_multiplicity",  type = "true",  parameters = [ 1, 1 ] },
@@ -524,7 +525,7 @@ issignal = true
 isdata = false
 mode = "true"
 add_systematics = true
-shower_energy_scale = 0.9917
+shower_energy_scale = 0.9834
 cut = [
     { name = "fiducial_cut",    type = "true" },
     { name = "has_particle_multiplicity",  type = "true",  parameters = [ 1, 1 ] },
@@ -677,7 +678,7 @@ isdata = false
 mode = "reco"
 add_systematics = true
 add_exposure = true
-shower_energy_scale = 1.0083
+shower_energy_scale = 1.0166
 cut = [
     { name = "no_cut",                     type = "reco" },
     { name = "fiducial_cut",               type = "reco" },
@@ -833,7 +834,7 @@ isdata = false
 mode = "reco"
 add_systematics = true
 add_exposure = true
-shower_energy_scale = 0.9917
+shower_energy_scale = 0.9834
 cut = [
     { name = "no_cut",                     type = "reco" },
     { name = "fiducial_cut",               type = "reco" },

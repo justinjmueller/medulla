@@ -806,7 +806,7 @@ index = 25
 
 [input]
 # CHANGE ME: a production that has the photon_sideband tree (v31 and earlier do not).
-path = "/exp/icarus/data/users/micarrig/merged_nue_stage0_v32.root"
+path = "/exp/icarus/data/users/micarrig/merged_nue_stage0_v33.root"
 
 [output]
 path = "variation_splines_photon_sideband_nue.root"

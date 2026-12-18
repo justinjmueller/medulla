@@ -32,12 +32,12 @@ variable_length = false
 # without the true_ppfx_cv_weight branch). See CLAUDE.md, open items (2026-11-18).
 ppfx_from_truth = true
 # POT per variation from the CSV (column corrected_pot), not from the exposure trees.
-# recombination_residual reuses the Recomb files, shower_scale_* the cv files.
+# recombination_residual reuses the Recomb files, shower_scale_* the null files (main set, v33).
 pot_csv = '/exp/icarus/app/users/micarrig/nuESpine/medulla/plots_v31/pot/detsys_corrected_pot.csv'
 pot_csv_set = 'main'
 pot_csv_alias = { recombination_residual = 'recombination', shower_scale_up = 'null', shower_scale_down = 'null' }
-splines_file = '/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine30/variation_splines.root'
-splines_file_nue = '/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine_nue_32/variation_splines.root'
+splines_file = '/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine33/variation_splines.root'
+splines_file_nue = '/pnfs/icarus/scratch/users/micarrig/nueCCInclusiveSpine_nue_33/variation_splines.root'
 nue_categories = [0, 1]
 
 [[tree]]
