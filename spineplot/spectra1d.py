@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 from spectra import SpineSpectra
 from style import Style
@@ -157,7 +158,7 @@ class SpineSpectra1D(SpineSpectra):
              fit_type=None, logx=False, logy=False, normalize=True,
              draw_error=None, legend_kwargs=None,
              show_ratio=False, ratio_yrange=(0.25, 1.75),
-             ratio_ylabel='Data / Pred.') -> None:
+             ratio_ylabel='Data / Pred.', vline=None) -> None:
         """
         Plots the data for the SpineSpectra1D object.
 
@@ -230,23 +231,36 @@ class SpineSpectra1D(SpineSpectra):
             hist_data = np.sum([data[i] for i in histogram_mask], axis=0)
             hist_scale = 1.0 if not normalize else 1.0 / np.sum(hist_data)
 
+            lkw = {**(getattr(style, 'legend_kwargs', None) or {}), **(legend_kwargs or {})}
+            ncol = lkw.get('ncol', lkw.get('ncols', 1))
+            separate_dscb_cols = (
+                fit_type == 'double_sided_crystal_ball'
+                and ncol >= 1 + 1 + len(scatter_mask)
+            )
+            fit_columns = []
             if fit_type is not None:
                 # 1) Fit stacked prediction (MC + Offbeam), already area-normalized if normalize=True
-                super().fit_with_function(
+                entries = super().fit_with_function(
                     ax, bincenters[histogram_mask[0]], hist_scale * hist_data,
                     self._binedges[labels[histogram_mask[0]]], fit_type, range=xr,
-                    line_style='r-', label_prefix='Pred '
+                    line_style='r-', label_prefix='Pred ',
+                    add_to_legend=not separate_dscb_cols,
                 )
+                if separate_dscb_cols and entries:
+                    fit_columns.append(entries)
                 # 2) Also fit Onbeam Data if present!
                 for si in scatter_mask:
                     raw_s = data[si]
                     s_scale = 1.0 if not normalize else 1.0 / np.sum(raw_s)
                     s_err = s_scale * np.sqrt(np.maximum(raw_s, 1.0))
-                    super().fit_with_function(
+                    entries = super().fit_with_function(
                         ax, bincenters[si], s_scale * raw_s,
                         self._binedges[labels[si]], fit_type, range=xr,
-                        yerr=s_err, line_style='k--', label_prefix=f'{labels[si]} '
+                        yerr=s_err, line_style='k--', label_prefix=f'{labels[si]} ',
+                        add_to_legend=not separate_dscb_cols,
                     )
+                    if separate_dscb_cols and entries:
+                        fit_columns.append(entries)
 
             if show_component_number and show_component_percentage:
                 hlabel = lambda x : f'{np.sum(x):.1f}, {np.sum(x)/denominator:.2%}'
@@ -287,20 +301,58 @@ class SpineSpectra1D(SpineSpectra):
                 ax.errorbar(bincenters[scatter_mask[i]], scale*data[scatter_mask[i]], yerr=scale*np.sqrt(data[scatter_mask[i]]), fmt='o', label=label, color=colors[scatter_mask[i]])
         
         lkw = {**(getattr(style, 'legend_kwargs', None) or {}), **(legend_kwargs or {})}
+        h, l = ax.get_legend_handles_labels()
         if invert_stack_order:
-            h, l = ax.get_legend_handles_labels()
-            if draw_error:
-                h.append(plt.Rectangle((0, 0), 1, 1, fc='gray', alpha=0.5, hatch='///'))
-                l.append(systs[0].label)
-                ax.legend(h[-2::-1]+h[-1:], l[-2::-1]+l[-1:], **lkw)
-            else:
-                ax.legend(h[::-1], l[::-1], **lkw)
+            h, l = h[::-1], l[::-1]
+        if draw_error:
+            h.append(plt.Rectangle((0, 0), 1, 1, fc='gray', alpha=0.5, hatch='///'))
+            l.append(systs[0].label)
+
+        vline_cfg = None
+        if vline is not None:
+            vline_cfg = vline if isinstance(vline, dict) else {'x': vline}
+            vline_style = {
+                'color': vline_cfg.get('color', 'dimgray'),
+                'linestyle': vline_cfg.get('linestyle', ':'),
+                'linewidth': vline_cfg.get('linewidth', 1.5),
+                'alpha': vline_cfg.get('alpha', 0.9),
+            }
+            vline_handle = ax.axvline(vline_cfg['x'], zorder=4, **vline_style)
+            if vline_cfg.get('label'):
+                h.append(vline_handle)
+                l.append(vline_cfg['label'])
+
+        if self._plotdata is not None and fit_columns:
+            ncol = lkw.get('ncol', lkw.get('ncols', 1))
+            base_cols = ncol - len(fit_columns)
+            ordered_fit_cols = fit_columns[::-1] if invert_stack_order else fit_columns
+            fit_nrows = max(len(col) for col in ordered_fit_cols)
+            pad_entry = lambda: (Line2D([], [], linestyle='none'), '')
+            fit_h, fit_l = [], []
+            for col in ordered_fit_cols:
+                col_h = [item[0] for item in col]
+                col_l = [item[1] for item in col]
+                while len(col_h) < fit_nrows:
+                    ph, pl = pad_entry()
+                    col_h.append(ph)
+                    col_l.append(pl)
+                fit_h.extend(col_h)
+                fit_l.extend(col_l)
+
+            fit_fontsize = lkw.get('fit_fontsize', None)
+            base_lkw = {
+                k: v for k, v in lkw.items()
+                if k not in ('ncol', 'ncols', 'loc', 'fit_fontsize')
+            }
+            leg_main = ax.legend(h, l, ncol=base_cols, loc='upper left', **base_lkw)
+            ax.add_artist(leg_main)
+            fit_lkw = dict(base_lkw)
+            if fit_fontsize is not None:
+                fit_lkw['fontsize'] = fit_fontsize
+            ax.legend(fit_h, fit_l, ncol=len(ordered_fit_cols), loc='upper right', **fit_lkw)
         else:
-            h, l = ax.get_legend_handles_labels()
-            if draw_error:
-                h.append(plt.Rectangle((0, 0), 1, 1, fc='gray', alpha=0.5, hatch='///'))
-                l.append(systs[0].label)
-            ax.legend(h, l, **lkw)
+            clean_lkw = {k: v for k, v in lkw.items() if k != 'fit_fontsize'}
+            ax.legend(h, l, **clean_lkw)
 
         if isinstance(self._yrange, (tuple, list)):
             ax.set_ylim(*self._yrange)
@@ -332,6 +384,8 @@ class SpineSpectra1D(SpineSpectra):
             if logx:
                 ax_ratio.set_xscale('log')
             ax_ratio.axhline(1.0, color='black', lw=1.2, ls='--', zorder=1)
+            if vline_cfg is not None:
+                ax_ratio.axvline(vline_cfg['x'], zorder=1, **vline_style)
             
             if self._plotdata is not None:
                 pred_disp = pred_raw if not normalize else (pred_raw / max(np.sum(pred_raw), 1e-30))

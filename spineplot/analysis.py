@@ -225,6 +225,8 @@ class Analysis:
                             )
                             draw_kwargs = dict(x.get('draw_kwargs', {}))
                             draw_kwargs['draw_error'] = draw_kwargs.get('draw_error', None)
+                            if 'legend_kwargs' in x and 'legend_kwargs' not in draw_kwargs:
+                                draw_kwargs['legend_kwargs'] = x['legend_kwargs']
                             self._figures[fig['name']].register_spine_artist(
                                 art, draw_kwargs=draw_kwargs
                             )

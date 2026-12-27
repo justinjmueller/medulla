@@ -89,6 +89,8 @@ class SpineEfficiency(SpineArtist):
         self._posteriors = dict()
         self._totals = dict()
         self._successes = dict()
+        self._unbinned_totals = dict()
+        self._unbinned_successes = dict()
         self._selected_counts = dict()
 
     def draw(self, ax, show_option, percentage=True, show_seqeff=True,
@@ -186,11 +188,11 @@ class SpineEfficiency(SpineArtist):
 
                 entry = {   r'   ': [group,] + [r'' for _ in range(1, len(self._cuts))],
                             r'Cut': self._cuts.values(),
-                            diff_key: [formatter(x,y,z) for x,y,z in zip(unseq(cv), unseq(msigma), unseq(psigma))],
-                            cumu_key: [formatter(x,y,z) for x,y,z in zip(seq(cv), seq(msigma), seq(psigma))] }
+                            diff_key: [formatter(x,y,z) for x,y,z in zip(unseq(cv), unseq(psigma), unseq(msigma))],
+                            cumu_key: [formatter(x,y,z) for x,y,z in zip(seq(cv), seq(psigma), seq(msigma))] }
                 if show_purity:
                     entry[purity_key] = [formatter(x,y,z) for x,y,z in zip(
-                        purity_seq(pur_cv), purity_seq(pur_msigma), purity_seq(pur_psigma))]
+                        purity_seq(pur_cv), purity_seq(pur_psigma), purity_seq(pur_msigma))]
                 results = pd.concat([results, pd.DataFrame(entry)])
                 group_endpoint[group] = len(results)
 
@@ -413,14 +415,6 @@ class SpineEfficiency(SpineArtist):
         -------
         None.
         """
-        # Create a linear space of efficiencies to calculate the
-        # posterior distribution.
-        efficiencies = np.linspace(0.0, 1, self._npts)
-
-        # `_selected_counts` is initialized in `__init__` and must be
-        # preserved across calls so purity-related quantities accumulate
-        # consistently with `_posteriors`, `_totals`, and `_successes`.
-
         # Get the data for the binning variable and the configured
         # cuts. The data is returned as a dictionary with the key
         # being the category and the value consisting of the variable
@@ -429,73 +423,53 @@ class SpineEfficiency(SpineArtist):
         for category, values in data.items():
             if category not in self._categories:
                 continue
-            if category not in self._posteriors:
-                self._posteriors[category] = {f'seq_{c}' : np.ones(efficiencies.shape) for c in self._cuts.keys()}
-                self._posteriors[category].update({f'unseq_{c}' : np.ones(efficiencies.shape) for c in self._cuts.keys()})
-                
+            group_name = self._categories[category]
 
-            # If the group does not already have an entry in the
-            # posteriors dictionary, create one.
-            if self._categories[category] not in self._posteriors:
-                self._posteriors[self._categories[category]] = {f'unbinned_seq_{c}' : np.ones(efficiencies.shape) for c in self._cuts.keys()}
-                self._posteriors[self._categories[category]].update({f'unbinned_unseq_{c}' : np.ones(efficiencies.shape) for c in self._cuts.keys()})
-
-                self._totals[self._categories[category]] = np.zeros(self._variable._nbins)
-
-                # If the show option is set to 'differential', create
-                # the necessary dictionaries to store the binned
-                # efficiencies.
+            if group_name not in self._unbinned_totals:
+                self._unbinned_totals[group_name] = 0
+                self._unbinned_successes[group_name] = {f'unbinned_seq_{c}': 0 for c in self._cuts.keys()}
+                self._unbinned_successes[group_name].update({f'unbinned_unseq_{c}': 0 for c in self._cuts.keys()})
+                self._totals[group_name] = np.zeros(self._variable._nbins)
                 if self._show_option == 'differential':
-                    
-                    self._posteriors[self._categories[category]].update({f'binned_seq_{c}' : np.ones((self._variable._nbins, efficiencies.shape[0])) for c in self._cuts.keys()})
-                    self._posteriors[self._categories[category]].update({f'binned_unseq_{c}' : np.ones((self._variable._nbins, efficiencies.shape[0])) for c in self._cuts.keys()})
-                    
-                    self._successes[self._categories[category]] = {f'binned_seq_{c}' : np.zeros(self._variable._nbins) for c in self._cuts.keys()}
-                    self._successes[self._categories[category]].update({f'binned_unseq_{c}' : np.zeros(self._variable._nbins) for c in self._cuts.keys()})
-            
-            # The calculation of efficiency as a function of some the
-            # variable of interest requires the binning of the variable
-            # into a number of bins.
-            bin_edges = self._variable._bin_edges[self._categories[category]]
-            nbins = len(bin_edges) - 1
+                    self._successes[group_name] = {f'binned_seq_{c}': np.zeros(self._variable._nbins) for c in self._cuts.keys()}
+                    self._successes[group_name].update({f'binned_unseq_{c}': np.zeros(self._variable._nbins) for c in self._cuts.keys()})
 
-            # Calculate the success and total for each bin
+            bin_edges = self._variable._bin_edges[group_name]
+            total = len(values[0])
+            self._unbinned_totals[group_name] += total
+
+            # Calculate the total for each bin
             indices = np.digitize(values[0], bin_edges, right=False)
-            self._totals[self._categories[category]] += np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
+            self._totals[group_name] += np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
+
+            cut_masks = [(v.to_numpy() == 1) for v in values[1:]]
             for ci, (cut, cutname) in enumerate(self._cuts.items()):
+                seq_mask = np.all(cut_masks[:ci+1], axis=0)
+                unseq_mask = cut_masks[ci]
+
                 # Sequential cuts (unbinned)
-                total = len(values[0])
-                success = np.sum(np.all(values[1:ci+2], axis=0))
-                self._posteriors[self._categories[category]][f'unbinned_seq_{cut}'] = SpineEfficiency.multiply_posteriors(self._posteriors[self._categories[category]][f'unbinned_seq_{cut}'], binom.pmf(success, total, efficiencies))
+                seq_success = int(np.sum(seq_mask))
+                self._unbinned_successes[group_name][f'unbinned_seq_{cut}'] += seq_success
+
                 # Track selected counts per group/category for purity calculation
-                group_name = self._categories[category]
                 if group_name not in self._selected_counts:
                     self._selected_counts[group_name] = {}
                 if category not in self._selected_counts[group_name]:
                     self._selected_counts[group_name][category] = {f'seq_{c}': 0 for c in self._cuts.keys()}
-                self._selected_counts[group_name][category][f'seq_{cut}'] += int(success)
+                self._selected_counts[group_name][category][f'seq_{cut}'] += seq_success
+
                 # Non-sequential cuts (unbinned)
-                success = np.sum(values[ci+1].to_numpy(bool))
-                self._posteriors[self._categories[category]][f'unbinned_unseq_{cut}'] = SpineEfficiency.multiply_posteriors(self._posteriors[self._categories[category]][f'unbinned_unseq_{cut}'], binom.pmf(success, total, efficiencies))
+                unseq_success = int(np.sum(unseq_mask))
+                self._unbinned_successes[group_name][f'unbinned_unseq_{cut}'] += unseq_success
 
-                # If the show option is set to 'differential', calculate
-                # the binned efficiencies.
+                # If the show option is set to 'differential', accumulate
+                # the binned successes.
                 if self._show_option == 'differential':
-                    # Sequential cuts (binned)
-                    indices = np.digitize(values[0][np.all(values[1:ci+2], axis=0)], bin_edges, right=False)
-                    success = np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
-                    self._successes[self._categories[category]][f'binned_seq_{cut}'] += success
-                    binomialpmf = [binom.pmf(self._successes[self._categories[category]][f'binned_seq_{cut}'][i],
-                                             self._totals[self._categories[category]][i], efficiencies) for i in range(nbins)]
-                    self._posteriors[self._categories[category]][f'binned_seq_{cut}'] = np.array(binomialpmf)
+                    indices = np.digitize(values[0][seq_mask], bin_edges, right=False)
+                    self._successes[group_name][f'binned_seq_{cut}'] += np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
 
-                    # Non-sequential cuts (binned)
-                    indices = np.digitize(values[0][values[ci+1] == 1], bin_edges, right=False)
-                    success = np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
-                    self._successes[self._categories[category]][f'binned_unseq_{cut}'] += success
-                    binomialpmf = [binom.pmf(self._successes[self._categories[category]][f'binned_unseq_{cut}'][i],
-                                             self._totals[self._categories[category]][i], efficiencies) for i in range(nbins)]
-                    self._posteriors[self._categories[category]][f'binned_unseq_{cut}'] = np.array(binomialpmf)
+                    indices = np.digitize(values[0][unseq_mask], bin_edges, right=False)
+                    self._successes[group_name][f'binned_unseq_{cut}'] += np.bincount(indices, minlength=len(bin_edges)+1)[1:-1]
 
     def reduce(self, group, significance=0.6827):
         """
@@ -536,62 +510,36 @@ class SpineEfficiency(SpineArtist):
             If the group is not in the list of groups configured
             in the analysis block.
         """
-        efficiencies = np.linspace(0.0, 1, self._npts)
-        
-        # If the group is not in the list of groups configured in
-        # the analysis block, raise an exception. Otherwise,
-        # extract the final posteriors for the group.
-        if group not in self._posteriors.keys():
+        if group not in self._unbinned_totals:
             raise ValueError(f"Group '{group}' not in the list of groups configured in the analysis block!")
-        final_posteriors = self._posteriors[group]
-        
-        # Initialize the dictionaries to store the central value
-        # and errors on the efficiency.
+
         cv = {}
         msigma = {}
         psigma = {}
-        
-        # The significance level is used to calculate the error on
-        # the efficiency. The error is calculated by finding the
-        # efficiency value that corresponds to the significance
-        # level in the cumulative distribution of the posterior
-        # distribution.
-        sig = [0.5-significance/2.0, 0.5+significance/2.0]
+        sig = [0.5 - significance / 2.0, 0.5 + significance / 2.0]
 
-        for key in final_posteriors.keys():
-            if len(final_posteriors[key].shape) == 1:
-                final_posteriors[key] /= np.sum(final_posteriors[key])
-                cv[key] = efficiencies[int(np.argmax(final_posteriors[key]))]
-                cumulative = np.cumsum(final_posteriors[key])
-                msigma[key] = cv[key]-efficiencies[int(np.argmax(cumulative > sig[0]))]
-                psigma[key] = efficiencies[int(np.argmax(cumulative > sig[1]))]-cv[key]
+        # Exact Beta(k + 1, n - k + 1) posterior under a uniform Beta(1, 1) prior
+        # (avoids grid discretization and binomial PMF underflow at large N).
+        n_unbinned = self._unbinned_totals[group]
+        for key, k in self._unbinned_successes[group].items():
+            eff = float(k) / float(n_unbinned) if n_unbinned > 0 else 0.0
+            lo = float(beta.ppf(sig[0], k + 1, n_unbinned - k + 1))
+            hi = float(beta.ppf(sig[1], k + 1, n_unbinned - k + 1))
+            cv[key] = eff
+            msigma[key] = max(0.0, eff - lo)
+            psigma[key] = max(0.0, hi - eff)
 
-                # There is a case where posterior distribution
-                # peaks at 0.0 or 1.0 due to 100% success or
-                # failure. In this case, the error is set to 0.0,
-                # which intuitively means that the error bar covers
-                # only allowed values of the efficiency.
-                if msigma[key] < 0:
-                    msigma[key] = 0
-                if psigma[key] < 0:
-                    psigma[key] = 0
+        if self._show_option == 'differential' and group in self._successes:
+            n_binned = self._totals[group]
+            for key, k_arr in self._successes[group].items():
+                eff = np.divide(k_arr, n_binned, out=np.zeros_like(k_arr, dtype=float), where=n_binned > 0)
+                lo = beta.ppf(sig[0], k_arr + 1, n_binned - k_arr + 1)
+                hi = beta.ppf(sig[1], k_arr + 1, n_binned - k_arr + 1)
+                cv[key] = eff
+                msigma[key] = np.maximum(0.0, eff - lo)
+                psigma[key] = np.maximum(0.0, hi - eff)
 
-            else:
-                final_posteriors[key] /= np.sum(final_posteriors[key], axis=1)[:, np.newaxis]
-                cv[key] = efficiencies[np.argmax(final_posteriors[key], axis=1).astype(int)]
-                cumulative = np.cumsum(final_posteriors[key], axis=1)
-                msigma[key] = cv[key]-efficiencies[np.argmax(cumulative > sig[0], axis=1)]
-                psigma[key] = efficiencies[np.argmax(cumulative > sig[1], axis=1)]-cv[key]
-
-                # There is a case where posterior distribution
-                # peaks at 0.0 or 1.0 due to 100% success or
-                # failure. In this case, the error is set to 0.0,
-                # which intuitively means that the error bar covers
-                # only allowed values of the efficiency.    
-                msigma[key][msigma[key] < 0] = 0
-                psigma[key][psigma[key] < 0] = 0
-
-        return final_posteriors, cv, msigma, psigma
+        return self._posteriors.get(group, {}), cv, msigma, psigma
 
     def calculate_purity(self, group, significance=0.6827):
         """

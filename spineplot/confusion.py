@@ -113,62 +113,196 @@ class ConfusionMatrix(SpineArtist):
             The style to use for drawing the confusion matrix.
         **kwargs : dict
             show_null_column : bool, optional
-                If True, the null column (for NaN values) will be shown in
-                the confusion matrix. The default is False.
+                If True, the null row (for NaN predicted values) will be shown.
+                Default is False.
+            show_counts : bool, optional
+                If True, display raw particle counts below the percentages.
+                Default is True.
+            pct_fmt : str, optional
+                Format specifier for cell percentages (e.g. '.2%', '.1%').
+                Default is '.2%'.
+            count_fmt : str, optional
+                Format string for cell particle counts (e.g. '({:,})', '{:,}').
+                Default is '({:,})'.
+            hide_zeros : bool, optional
+                If True, omit text annotations on cells with zero counts.
+                Default is False.
+            normalize : str, optional
+                Normalization mode: 'true' (columns sum to 100%, recall/efficiency),
+                'pred' (rows sum to 100%, purity), or 'all' (total sums to 100%).
+                Default is 'true'.
+            cmap : str or Colormap, optional
+                Matplotlib colormap name (e.g. 'Blues', 'cividis', 'YlGnBu').
+                Defaults to the active style sheet's image.cmap.
+            vmin : float, optional
+                Minimum colormap value. Default is 0.0.
+            vmax : float, optional
+                Maximum colormap value. Default is 1.0.
+            show_colorbar : bool, optional
+                If True, attach a colorbar alongside the matrix. Default is False.
+            colorbar_label : str, optional
+                Label for the colorbar when show_colorbar is True.
+                Default is 'Fraction of True Species'.
+            cell_borders : bool, optional
+                If True, draw subtle gridlines separating matrix cells.
+                Default is True.
+            border_color : str, optional
+                Color of cell border gridlines. Default is 'white'.
+            border_linewidth : float, optional
+                Line width of cell border gridlines. Default is 0.8.
+            pct_fontsize : float, optional
+                Font size for percentage annotations. Default is 11.
+            pct_fontweight : str, optional
+                Font weight for percentage annotations. Default is 'bold'.
+            count_fontsize : float, optional
+                Font size for count annotations. Default is 8.5.
+            count_fontweight : str, optional
+                Font weight for count annotations. Default is 'normal'.
+            count_alpha : float, optional
+                Alpha opacity for count annotations. Default is 0.9.
+            text_light_color : str, optional
+                Text color used on dark cells. Default is 'white'.
+            text_dark_color : str, optional
+                Text color used on bright cells. Default is 'black'.
+            text_color_threshold : float, optional
+                Perceptual luminance threshold in [0, 1] separating dark and
+                bright cells. Default is 0.45.
+            xlabel_fontsize : float, optional
+                Font size for the x-axis label. Default is 15.
+            ylabel_fontsize : float, optional
+                Font size for the y-axis label. Default is 15.
+            tick_fontsize : float, optional
+                Font size for the x/y tick labels. Default is 13.
+            ytick_rotation : float, optional
+                Rotation angle in degrees for y-axis tick labels. Default is 0.
+            header_fontsize : float, optional
+                Font size for the preliminary and POT header text. Default is 13.
+            header_vadj : float, optional
+                Vertical adjustment for header text. Default is 0.01.
         """
-        # Keyword arguments
         show_null_column = kwargs.get('show_null_column', False)
+        show_counts = kwargs.get('show_counts', True)
+        pct_fmt = kwargs.get('pct_fmt', '.2%')
+        count_fmt = kwargs.get('count_fmt', '({:,})')
+        hide_zeros = kwargs.get('hide_zeros', False)
+        normalize = kwargs.get('normalize', 'true')
+        cmap = kwargs.get('cmap', None)
+        vmin = kwargs.get('vmin', 0.0)
+        vmax = kwargs.get('vmax', 1.0)
+        show_colorbar = kwargs.get('show_colorbar', False)
+        colorbar_label = kwargs.get('colorbar_label', 'Fraction of True Species')
+        cell_borders = kwargs.get('cell_borders', True)
+        border_color = kwargs.get('border_color', 'white')
+        border_linewidth = kwargs.get('border_linewidth', 0.8)
+        pct_fontsize = kwargs.get('pct_fontsize', 11)
+        pct_fontweight = kwargs.get('pct_fontweight', 'bold')
+        count_fontsize = kwargs.get('count_fontsize', 8.5)
+        count_fontweight = kwargs.get('count_fontweight', 'normal')
+        count_alpha = kwargs.get('count_alpha', 0.9)
+        text_light_color = kwargs.get('text_light_color', 'white')
+        text_dark_color = kwargs.get('text_dark_color', 'black')
+        text_color_threshold = kwargs.get('text_color_threshold', 0.45)
+        xlabel_fontsize = kwargs.get('xlabel_fontsize', 15)
+        ylabel_fontsize = kwargs.get('ylabel_fontsize', 15)
+        tick_fontsize = kwargs.get('tick_fontsize', 13)
+        ytick_rotation = kwargs.get('ytick_rotation', 0)
+        header_fontsize = kwargs.get('header_fontsize', 13)
+        header_vadj = kwargs.get('header_vadj', 0.01)
 
         super().draw(ax, style)
 
-        # Make a float copy of the matrix
-        cm = self._confusion_matrix.astype(float)
+        # Keep both raw integer counts and normalized fractions aligned.
+        counts = self._confusion_matrix.astype(int)
 
         # Find the index of the NaN category (label -1)
         labels = list(self._categories.keys())
         nan_index = labels.index(-1)
 
-        # Remove the row for true label -1 (NaN), but keep the column
-        cm = np.delete(cm, nan_index, axis=0)
-
-        # If show_null_column is False, remove the column for predicted
-        # label -1 (NaN) as well.
+        # Remove the row for true label -1 (NaN), optionally keep predicted -1 column
+        counts = np.delete(counts, nan_index, axis=0)
         if not show_null_column:
-            cm = np.delete(cm, nan_index, axis=1)
+            counts = np.delete(counts, nan_index, axis=1)
             labels.pop(nan_index)
 
-        # Normalize rows (excluding the removed one)
-        row_sums = cm.sum(axis=1, keepdims=True)
-        cm = np.divide(cm, row_sums, where=row_sums != 0)
+        # Normalize according to requested mode
+        cm = counts.astype(float)
+        if normalize == 'true':
+            denom = cm.sum(axis=1, keepdims=True)
+            cm = np.divide(cm, denom, out=np.zeros_like(cm), where=denom != 0)
+        elif normalize == 'pred':
+            denom = cm.sum(axis=0, keepdims=True)
+            cm = np.divide(cm, denom, out=np.zeros_like(cm), where=denom != 0)
+        elif normalize == 'all':
+            total = cm.sum()
+            cm = cm / total if total != 0 else np.zeros_like(cm)
 
-        # Build index and column labels
-        row_labels = [self._categories[lbl] for i, lbl in enumerate(labels) if i != nan_index]
+        # Build index (true) and column (predicted) labels
+        row_labels = [self._categories[lbl] for lbl in labels if lbl != -1]
         col_labels = [self._categories[lbl] for lbl in labels]
 
-        # Create the DataFrame
-        cm_df = pd.DataFrame(cm, index=row_labels, columns=col_labels)
-        cm_df = cm_df.T  # Transpose the matrix
-        cm_df = cm_df.iloc[::-1]  # Reverse the order of the index (y-axis)
+        # Transpose so x-axis = true species, y-axis = predicted species, and reverse y-axis
+        cm_df = pd.DataFrame(cm, index=row_labels, columns=col_labels).T.iloc[::-1]
+        counts_df = pd.DataFrame(counts, index=row_labels, columns=col_labels).T.iloc[::-1]
 
         # Plot the confusion matrix using a heatmap.
-        im = ax.imshow(cm_df, interpolation='nearest', vmin=0, vmax=1)
+        im = ax.imshow(cm_df, interpolation='nearest', cmap=cmap, vmin=vmin, vmax=vmax)
         ax.set_title(self._title)
-        ax.set_xlabel(self._xlabel)
-        ax.set_ylabel(self._ylabel)
+        ax.set_xlabel(self._xlabel, fontsize=xlabel_fontsize)
+        ax.set_ylabel(self._ylabel, fontsize=ylabel_fontsize)
 
-        # Add annotations.
-        for i in range(len(cm_df)):
-            for j in range(len(cm_df.columns)):
-                ax.text(j, i, f'{cm_df.iloc[i, j]:.2%}', ha='center', va='center', color='white' if cm_df.iloc[i, j] > cm_df.max().max() / 2 else 'black')
+        if show_colorbar:
+            cbar = ax.figure.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+            cbar.set_label(colorbar_label, fontsize=tick_fontsize)
+            cbar.ax.tick_params(labelsize=tick_fontsize - 1)
+
+        # Add annotations with automatic luminance-based contrast for any colormap.
+        nrows, ncols = cm_df.shape
+        for i in range(nrows):
+            for j in range(ncols):
+                val = cm_df.iloc[i, j]
+                cnt = int(counts_df.iloc[i, j])
+                if hide_zeros and cnt == 0:
+                    continue
+
+                r, g, b, _ = im.cmap(im.norm(val))
+                luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                color = text_dark_color if luminance >= text_color_threshold else text_light_color
+
+                if show_counts:
+                    ax.text(
+                        j, i - 0.11, format(val, pct_fmt),
+                        ha='center', va='center', color=color,
+                        fontsize=pct_fontsize, fontweight=pct_fontweight,
+                    )
+                    ax.text(
+                        j, i + 0.16, count_fmt.format(cnt),
+                        ha='center', va='center', color=color,
+                        fontsize=count_fontsize, fontweight=count_fontweight,
+                        alpha=count_alpha,
+                    )
+                else:
+                    ax.text(
+                        j, i, format(val, pct_fmt),
+                        ha='center', va='center', color=color,
+                        fontsize=pct_fontsize, fontweight=pct_fontweight,
+                    )
 
         # Set the ticks and labels.
-        ax.set_xticks(np.arange(len(cm_df.columns)))
-        ax.set_yticks(np.arange(len(cm_df.index)))
-        ax.set_xticklabels(cm_df.columns)
-        ax.set_yticklabels(cm_df.index, rotation=90, va='center')
-        
-        # Disable minor ticks
-        ax.tick_params(axis='both', which='minor', bottom=False, left=False)
+        ax.set_xticks(np.arange(ncols))
+        ax.set_yticks(np.arange(nrows))
+        ax.set_xticklabels(cm_df.columns, fontsize=tick_fontsize)
+        ax.set_yticklabels(cm_df.index, rotation=ytick_rotation, va='center', fontsize=tick_fontsize)
+        ax.tick_params(axis='both', which='major', length=5, top=False, right=False)
 
-        mark_pot(ax, self._exposure, style.mark_pot_horizontal)
-        mark_preliminary(ax, style.mark_preliminary)
+        if cell_borders:
+            ax.set_xticks(np.arange(-0.5, ncols, 1), minor=True)
+            ax.set_yticks(np.arange(-0.5, nrows, 1), minor=True)
+            ax.grid(which='minor', color=border_color, linestyle='-', linewidth=border_linewidth)
+            ax.tick_params(axis='both', which='minor', length=0)
+        else:
+            ax.tick_params(axis='both', which='minor', bottom=False, left=False, top=False, right=False)
+
+        if style.mark_pot:
+            mark_pot(ax, self._exposure, style.mark_pot_horizontal, vadj=header_vadj, fontsize=header_fontsize)
+        if style.mark_preliminary is not None:
+            mark_preliminary(ax, style.mark_preliminary, vadj=header_vadj, fontsize=header_fontsize)

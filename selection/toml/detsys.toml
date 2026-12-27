@@ -15,27 +15,18 @@ fsthresh = [
 ]
 
 [parameters]
-photon_threshold =          25.0    # photon threshold
-leading_photon_threshold =  0.0    # leading photon threshold for pi0 reconstruction
-subleading_photon_threshold = 0.0  # subleading photon threshold for pi0 reconstruction
-electron_threshold =        0.0     # electron threshold
-muon_threshold =            143.425 # muon threshold
-pi0_threshold =             0.0     # neutral pion threshold
-pion_threshold =            25.0    # charged pion threshold
-proton_threshold =          0.0     # proton threshold
-pi0_mass_veto_low =         0.0     # pi0 mass veto low
-pi0_mass_veto_high =        400.0   # pi0 mass veto high
+photon_threshold   = 25.0    # photon threshold
+electron_threshold = 0.0     # electron threshold
+muon_threshold     = 143.425 # muon threshold
+pi0_threshold      = 0.0     # neutral pion threshold
+pion_threshold     = 20.0    # charged pion threshold
+proton_threshold   = 0.0     # proton threshold
+pi0_mass_veto_low  = 0.0     # pi0 mass veto low
+pi0_mass_veto_high = 400.0   # pi0 mass veto high
 
-##########################################
-######## Sample Definitions ##############
-
-# [[sample]]
-# name =      "mc"
-# # path =      "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input001-reweighted.flat.caf.root"   #test
-# # path =      "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input*-reweighted.flat.caf.root" #5e18
-# path =      "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc1e20/input*-reweighted.flat.caf.root"   #1e20
-# ismc =      true
-# disable =   false
+################################################################################
+# Sample Definitions
+################################################################################
 
 [[include_samples]]
 file = "common/osc.toml"
@@ -49,85 +40,101 @@ keys = [
 ]
 enable = [
     "sbnd_ar23p_mc5e18", 
-    # "sbnd_ar23p_mc1e20",
-    # "sbnd_offbeam",
-    # "sbnd_intime_mc1e20",
-    # "sbnd_detvar_cv", "sbnd_detvar_dent",
-    # "sbnd_detvar_newcv", "sbnd_detvar_newdent",
+    "sbnd_ar23p_mc1e20",
+    "sbnd_offbeam",
+    "sbnd_intime_mc1e20",
+    "sbnd_detvar_cv", "sbnd_detvar_dent",
+    "sbnd_detvar_newcv", "sbnd_detvar_newdent",
     "sbnd_detvar_charge_scale",
-    # "sbnd_detvar_smear15",
-    # "sbnd_detvar_mattmod_yz",
+    "sbnd_detvar_smear15",
+    "sbnd_detvar_mattmod_yz",
 ]
 
+################################################################################
+# Categories
+################################################################################
 
-########################################
-######## Categories ####################
-
-[[category]] # 0 : Signal: fiducial, CC, single muon, zero charged pions, single pi0
+[[category]] # 0: Signal: fiducial, CC, single muon, zero charged pions, single pi0
 cuts = [
-    {name = "neutrino"},
-    {name = "iscc"},
-    {name = "fiducial_cut"},
-    {name = "fiducialize_cathode"},
-    {name = "veto_sbnd_highy_highz"},
-    {name = "single_muon",          parameters = ["@muon_threshold"]},
-    {name = "no_charged_pions",     parameters = ["@pion_threshold"]},
-    {name = "single_pi0",           parameters =  ["@pi0_threshold"]},
+    { name = "neutrino" },
+    { name = "iscc" },
+    { name = "fiducial_cut" },
+    { name = "fiducialize_cathode" },
+    { name = "veto_sbnd_highy_highz" },
+    { name = "single_muon",       parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions",  parameters = ["@pion_threshold"] },
+    { name = "single_pi0",        parameters = ["@pi0_threshold"] },
 ]
-[[category]] # 1 : fiducial, CC, 1 muon, 0 charged pions, > 1 pi0s
+
+[[category]] # 1: fiducial, CC, 1 muon, 0 charged pions, > 1 pi0s
 cuts = [
-    {name = "neutrino"},
-    {name = "iscc"},
-    {name = "fiducial_cut"},
-    {name = "fiducialize_cathode"},
-    {name = "veto_sbnd_highy_highz"},
-    {name = "single_muon",          parameters = ["@muon_threshold"]},
-    {name = "no_charged_pions",     parameters = ["@pion_threshold"]},
-    {name = "at_least_one_pi0",     parameters =  ["@pi0_threshold"]},
+    { name = "neutrino" },
+    { name = "iscc" },
+    { name = "fiducial_cut" },
+    { name = "fiducialize_cathode" },
+    { name = "veto_sbnd_highy_highz" },
+    { name = "single_muon",       parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions",  parameters = ["@pion_threshold"] },
+    { name = "at_least_one_pi0",  parameters = ["@pi0_threshold"] },
 ]
+
 [[category]] # 2: fiducial, CC, 1 muon, >= 1 charged pion, X pi0s
 cuts = [
-    {name = "neutrino"},
-    {name = "iscc"},
-    {name = "fiducial_cut"},
-    {name = "fiducialize_cathode"},
-    {name = "veto_sbnd_highy_highz"},
-    {name = "single_muon",          parameters = ["@muon_threshold"]},
-    {name = "!no_charged_pions",    parameters = ["@pion_threshold"]},
+    { name = "neutrino" },
+    { name = "iscc" },
+    { name = "fiducial_cut" },
+    { name = "fiducialize_cathode" },
+    { name = "veto_sbnd_highy_highz" },
+    { name = "single_muon",       parameters = ["@muon_threshold"] },
+    { name = "!no_charged_pions", parameters = ["@pion_threshold"] },
 ]
+
 [[category]] # 3: fiducial, NC, N pi0
 cuts = [
-    {name = "neutrino"},
-    {name = "!iscc"},
-    {name = "fiducial_cut"},
-    {name = "fiducialize_cathode"},
-    {name = "veto_sbnd_highy_highz"},
-]
-[[category]] # 4: other neutrino (or antineutrino) interactions
-cuts = [
-    {name = "neutrino"},
-]
-[[category]] # 5: Cosmic
-cuts = [
-    {name = "!neutrino"},
+    { name = "neutrino" },
+    { name = "!iscc" },
+    { name = "fiducial_cut" },
+    { name = "fiducialize_cathode" },
+    { name = "veto_sbnd_highy_highz" },
+    { name = "at_least_one_pi0",  parameters = ["@pi0_threshold"] },
 ]
 
-########################################
-######## Tree Definitions ##############
+[[category]] # 4: fiducial, NC, 0 pi0
+cuts = [
+    { name = "neutrino" },
+    { name = "!iscc" },
+    { name = "fiducial_cut" },
+    { name = "fiducialize_cathode" },
+    { name = "veto_sbnd_highy_highz" },
+]
 
+[[category]] # 5: other neutrino (or antineutrino) interactions
+cuts = [
+    { name = "neutrino" },
+]
+
+[[category]] # 6: Cosmic
+cuts = [
+    { name = "!neutrino" },
+]
+
+# ------------------------------------------------------------------------------
+# Tree: all_events
+# ------------------------------------------------------------------------------
 [[tree]]
-name = "events"
+name     = "all_events"
+mode     = "event"
 sim_only = false
-mode = "event"
 cut = [
-    { name = "no_cut",                type = "event" },
+    { name = "no_cut", type = "event" },
 ]
 branch = [
+    # Event Variables (for Matching)
     { name = "is_first_in_subrun",    type = "event" },
     { name = "pot",                   type = "event" },
     { name = "pot_from_spillinfo",    type = "event" },
-    { name = "largest_flash_pe",      type = "event", parameters = [ "@intime_lb", "@intime_ub" ] },
-    { name = "largest_flash_time",    type = "event", parameters = [ "@intime_lb", "@intime_ub" ] },
+    # { name = "largest_flash_pe",    type = "event", parameters = ["@intime_lb", "@intime_ub"] },
+    # { name = "largest_flash_time",  type = "event", parameters = ["@intime_lb", "@intime_ub"] },
     { name = "unfolded_pot_bnb",      type = "event" },
     { name = "unfolded_nbnb",         type = "event" },
     { name = "gate_delta",            type = "event" },
@@ -138,94 +145,236 @@ branch = [
     { name = "ntrue",                 type = "event" },
     { name = "first_neutrino_energy", type = "event" },
     { name = "max_neutrino_energy",   type = "event" },
-    { name = "mc_nnu",                type = "event" },
+    { name = "nnu",                   type = "event" },
 ]
 
+
+# ------------------------------------------------------------------------------
+# Tree: selected
+# ------------------------------------------------------------------------------
 [[tree]]
-name                = "selected"
-mode                = "reco"
-sim_only            = false 
-add_systematics     = true
+name            = "selected"
+mode            = "reco"
+sim_only        = false
+add_systematics = true
 cut = [
-    {name = "valid_flashmatch",             type = "reco"},
-    {name = "fiducial_cut",                 type = "reco"},
-    {name = "fiducialize_cathode",          type = "reco"},
-    {name = "veto_sbnd_highy_highz",        type = "reco"},
-    {name = "single_muon",                  type = "reco",  parameters = ["@muon_threshold"]},
-    {name = "no_charged_pions",             type = "reco",  parameters = ["@pion_threshold"]},
-    {name = "two_photons",                  type = "reco",  parameters = ["@photon_threshold"]},
-    {name = "valid_pi0_mass_cut",           type = "reco",  parameters = ["@pi0_mass_veto_low", "@pi0_mass_veto_high"]},
+    { name = "valid_flashmatch",      type = "reco" },
+    { name = "fiducial_cut",          type = "reco" },
+    { name = "fiducialize_cathode",   type = "reco" },
+    { name = "veto_sbnd_highy_highz", type = "reco" },
+    { name = "single_muon",           type = "reco", parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions",      type = "reco", parameters = ["@pion_threshold"] },
+    { name = "two_photons",           type = "reco", parameters = ["@photon_threshold"] },
+    { name = "valid_pi0_mass_cut",    type = "reco", parameters = ["@pi0_mass_veto_low", "@pi0_mass_veto_high"] },
 ]
 branch = [
-    {name = "category",                 type = "true"},
+    # Potential Cuts
+    { name = "neutrino",              type = "true" },
+    { name = "iscc",                  type = "true" },
+    { name = "valid_flashmatch",      type = "reco" },
+    # { name = "containment_cut",     type = "truth_particle" },
+    # { name = "is_primary",          type = "true_particle" },
+    { name = "fiducial_cut",          type = "both" },
+    { name = "fiducialize_cathode",   type = "both" },
+    { name = "single_pi0",            type = "true", parameters = ["@pi0_threshold"] },
+    { name = "veto_sbnd_highy_highz", type = "both" },
+    { name = "cathode_crosser",       type = "both" },
+    { name = "single_muon",           type = "both", parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions",      type = "both", parameters = ["@pion_threshold"] },
+    { name = "two_photons",           type = "both", parameters = ["@photon_threshold"] },
+    { name = "valid_pi0_mass_cut",    type = "both", parameters = ["@pi0_mass_veto_low", "@pi0_mass_veto_high"] },
+    { name = "at_least_one_pi0",      type = "true", parameters = ["@pi0_threshold"] },
 
-    # True Cuts
-    {name = "fiducial_cut",                 type = "true"},
-    {name = "fiducialize_cathode",          type = "true"},
-    {name = "single_muon",                  type = "true",  parameters = ["@muon_threshold"]},
-    {name = "no_charged_pions",             type = "true",  parameters = ["@pion_threshold"]},
-    {name = "two_photons",                  type = "true",  parameters = ["@photon_threshold"]},
-    {name = "valid_pi0_mass_cut",           type = "true",  parameters = ["@pi0_mass_veto_low", "@pi0_mass_veto_high"]},
-
-    # Event-level branches
-    { name = "largest_flash_pe",      type = "event", parameters = [ "@intime_lb", "@intime_ub" ] },
-    { name = "largest_flash_time",    type = "event", parameters = [ "@intime_lb", "@intime_ub" ] },
-    { name = "first_neutrino_energy", type = "event" },
-    { name = "max_neutrino_energy",   type = "event" },
-    { name = "mc_nnu",                type = "event" },
-
-    # Interaction-level branches
-    { name = "neutrino_id",           type = "true"    },
-    { name = "neutrino_energy",       type = "mctruth" },
+    # MC Truth Interaction Info
+    { name = "neutrino_id",           type = "true" },
+    { name = "pdg",                   type = "mctruth" },
     { name = "baseline",              type = "mctruth" },
     { name = "cc",                    type = "mctruth" },
-    { name = "pdg",                   type = "mctruth" },
-    { name = "interaction_mode",      type = "mctruth" },
+    { name = "neutrino_energy",       type = "mctruth" },
     { name = "interaction_type",      type = "mctruth" },
+    { name = "category",              type = "true" },
 
-    # Flux ancestry (flux-reweighting maps: flavour, parent, E, parent |p| and angle)
-    { name = "initpdg",               type = "mctruth" },
-    { name = "parent_pdg",            type = "mctruth" },
-    { name = "parent_dcy_mom_x",      type = "mctruth" },
-    { name = "parent_dcy_mom_y",      type = "mctruth" },
-    { name = "parent_dcy_mom_z",      type = "mctruth" },
-    { name = "parent_dcy_p",          type = "mctruth" },
-    { name = "parent_dcy_theta",      type = "mctruth" },
+    # Event Variables
+    { name = "is_first_in_subrun",    type = "event" },
+    { name = "pot",                   type = "event" },
+    { name = "pot_from_spillinfo",    type = "event" },
+    # { name = "largest_flash_pe",    type = "event", parameters = ["@intime_lb", "@intime_ub"] },
+    # { name = "largest_flash_time",  type = "event", parameters = ["@intime_lb", "@intime_ub"] },
+    { name = "unfolded_pot_bnb",      type = "event" },
+    { name = "unfolded_nbnb",         type = "event" },
+    { name = "gate_delta",            type = "event" },
+    { name = "nbnb",                  type = "event" },
+    { name = "noffbeambnb",           type = "event" },
+    { name = "ngenevt",               type = "event" },
+    { name = "nreco",                 type = "event" },
+    { name = "ntrue",                 type = "event" },
+    { name = "first_neutrino_energy", type = "event" },
+    { name = "max_neutrino_energy",   type = "event" },
+    # { name = "mc_nnu",              type = "event" },
 
-    # # Event-level Variables
-    {name = "visible_energy",           type = "both"},    
-    {name = "vertex_x",                 type = "both"},
-    {name = "vertex_y",                 type = "both"},
-    {name = "vertex_z",                 type = "both"}, 
+    # Event-Level Variables
+    { name = "visible_energy",        type = "both" },
+    { name = "vertex_x",              type = "both" },
+    { name = "vertex_y",              type = "both" },
+    { name = "vertex_z",              type = "both" },
+    { name = "containment",           type = "both" },
+    { name = "photon_multiplicity",   type = "both", parameters = ["@photon_threshold"] },
+    { name = "electron_multiplicity", type = "both", parameters = ["@electron_threshold"] },
+    { name = "muon_multiplicity",     type = "both", parameters = ["@muon_threshold"] },
+    { name = "pion_multiplicity",     type = "both", parameters = ["@pion_threshold"] },
+    { name = "proton_multiplicity",   type = "both", parameters = ["@proton_threshold"] },
 
-    # # TKI
-    {name = "dpT",                      type = "both"},
-    {name = "dpL",                      type = "both"},
-    {name = "pn",                       type = "both"},
-    {name = "dphiT",                    type = "both"},
-    {name = "dalphaT",                  type = "both"},
-    {name = "dphi3D",                    type = "both"},
-    {name = "dalpha3D",                  type = "both"},
+    # Interaction Variables
+    { name = "Q2",                    type = "both" },
+    { name = "W",                     type = "both" },
+    { name = "W_calosub",             type = "both" },
 
-    # # Pi0 variables
-    {name = "pi0_invariant_mass",       type = "reco_bivar", biselector = "pi0_photon_pair"},
-    {name = "pi0_beam_costheta",        type = "both_bivar", biselector = "pi0_photon_pair"},
-    {name = "pi0_opening_costheta",     type = "both_bivar", biselector = "pi0_photon_pair"},
-    {name = "leading_ke",               type = "both_bivar", biselector = "pi0_photon_pair"},
-    {name = "subleading_ke",            type = "both_bivar", biselector = "pi0_photon_pair"},
+    # TKI Variables
+    { name = "dpT",                   type = "both" },
+    { name = "dpL",                   type = "both" },
+    { name = "pn",                    type = "both" },
+    { name = "dphiT",                 type = "both" },
+    { name = "dalphaT",               type = "both" },
+    { name = "dphi3D",                type = "both" },
+    { name = "dalpha3D",              type = "both" },
 
-    # Muon variables
-    {name = "ke",                   type = "both_particle", selector = "leading_muon"},
-    {name = "polar_angle",          type = "both_particle", selector = "leading_muon"},
-    {name = "length",               type = "both_particle", selector = "leading_muon"},
-    {name = "containment",          type = "both_particle", selector = "leading_muon"},
-    {name = "end_x",                type = "both_particle", selector = "leading_muon"},
-    {name = "end_y",                type = "both_particle", selector = "leading_muon"},
-    {name = "end_z",                type = "both_particle", selector = "leading_muon"},
-    {name = "start_dir_x",          type = "both_particle", selector = "leading_muon"},
-    {name = "start_dir_y",          type = "both_particle", selector = "leading_muon"},
-    {name = "start_dir_z",          type = "both_particle", selector = "leading_muon"},
-    {name = "px",                   type = "both_particle", selector = "leading_muon"},
-    {name = "py",                   type = "both_particle", selector = "leading_muon"},
-    {name = "pz",                   type = "both_particle", selector = "leading_muon"},
+    # Pi0 Variables
+    { name = "pi0_invariant_mass",    type = "reco_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_momentum_mag",      type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_beam_costheta",     type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_opening_costheta",  type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_conv_dist",     type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "subleading_conv_dist",  type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_ke",            type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "subleading_ke",         type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_dirx",          type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_diry",          type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_dirz",          type = "both_bivar", biselector = "pi0_photon_pair" },
+
+    # Muon Variables
+    { name = "ke",                    type = "both_particle", selector = "leading_muon" },
+    { name = "azimuthal_angle",       type = "both_particle", selector = "leading_muon" },
+    { name = "polar_angle",           type = "both_particle", selector = "leading_muon" },
+    { name = "length",                type = "both_particle", selector = "leading_muon" },
+    { name = "containment",           type = "both_particle", selector = "leading_muon" },
+    { name = "end_x",                 type = "both_particle", selector = "leading_muon" },
+    { name = "end_y",                 type = "both_particle", selector = "leading_muon" },
+    { name = "end_z",                 type = "both_particle", selector = "leading_muon" },
+    { name = "px",                    type = "both_particle", selector = "leading_muon" },
+    { name = "py",                    type = "both_particle", selector = "leading_muon" },
+    { name = "pz",                    type = "both_particle", selector = "leading_muon" },
+]
+
+
+# ------------------------------------------------------------------------------
+# Tree: signal
+# ------------------------------------------------------------------------------
+[[tree]]
+name            = "signal"
+mode            = "true"
+sim_only        = true
+add_systematics = false
+cut = [
+    { name = "neutrino",         type = "true" },
+    { name = "iscc",             type = "true" },
+    { name = "single_muon",      type = "true", parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions", type = "true", parameters = ["@pion_threshold"] },
+    { name = "single_pi0",       type = "true", parameters = ["@pi0_threshold"] },
+]
+branch = [
+    # Potential Cuts
+    { name = "neutrino",              type = "true" },
+    { name = "iscc",                  type = "true" },
+    { name = "valid_flashmatch",      type = "reco" },
+    # { name = "containment_cut",     type = "truth_particle" },
+    # { name = "is_primary",          type = "true_particle" },
+    { name = "fiducial_cut",          type = "both" },
+    { name = "fiducialize_cathode",   type = "both" },
+    { name = "single_pi0",            type = "true", parameters = ["@pi0_threshold"] },
+    { name = "veto_sbnd_highy_highz", type = "both" },
+    { name = "cathode_crosser",       type = "both" },
+    { name = "single_muon",           type = "both", parameters = ["@muon_threshold"] },
+    { name = "no_charged_pions",      type = "both", parameters = ["@pion_threshold"] },
+    { name = "two_photons",           type = "both", parameters = ["@photon_threshold"] },
+    { name = "valid_pi0_mass_cut",    type = "both", parameters = ["@pi0_mass_veto_low", "@pi0_mass_veto_high"] },
+    { name = "at_least_one_pi0",      type = "true", parameters = ["@pi0_threshold"] },
+
+    # MC Truth Interaction Info
+    { name = "neutrino_id",           type = "true" },
+    { name = "pdg",                   type = "mctruth" },
+    { name = "baseline",              type = "mctruth" },
+    { name = "cc",                    type = "mctruth" },
+    { name = "neutrino_energy",       type = "mctruth" },
+    { name = "interaction_type",      type = "mctruth" },
+    { name = "category",              type = "true" },
+
+    # Event Variables
+    { name = "is_first_in_subrun",    type = "event" },
+    { name = "pot",                   type = "event" },
+    { name = "pot_from_spillinfo",    type = "event" },
+    # { name = "largest_flash_pe",    type = "event", parameters = ["@intime_lb", "@intime_ub"] },
+    # { name = "largest_flash_time",  type = "event", parameters = ["@intime_lb", "@intime_ub"] },
+    { name = "unfolded_pot_bnb",      type = "event" },
+    { name = "unfolded_nbnb",         type = "event" },
+    { name = "gate_delta",            type = "event" },
+    { name = "nbnb",                  type = "event" },
+    { name = "noffbeambnb",           type = "event" },
+    { name = "ngenevt",               type = "event" },
+    { name = "nreco",                 type = "event" },
+    { name = "ntrue",                 type = "event" },
+    { name = "first_neutrino_energy", type = "event" },
+    { name = "max_neutrino_energy",   type = "event" },
+    # { name = "mc_nnu",              type = "event" },
+
+    # Event-Level Variables
+    { name = "visible_energy",        type = "both" },
+    { name = "vertex_x",              type = "both" },
+    { name = "vertex_y",              type = "both" },
+    { name = "vertex_z",              type = "both" },
+    { name = "containment",           type = "both" },
+    { name = "photon_multiplicity",   type = "both", parameters = ["@photon_threshold"] },
+    { name = "electron_multiplicity", type = "both", parameters = ["@electron_threshold"] },
+    { name = "muon_multiplicity",     type = "both", parameters = ["@muon_threshold"] },
+    { name = "pion_multiplicity",     type = "both", parameters = ["@pion_threshold"] },
+    { name = "proton_multiplicity",   type = "both", parameters = ["@proton_threshold"] },
+
+    # Interaction Variables
+    { name = "Q2",                    type = "both" },
+    { name = "W",                     type = "both" },
+    { name = "W_calosub",             type = "both" },
+
+    # TKI Variables
+    { name = "dpT",                   type = "both" },
+    { name = "dpL",                   type = "both" },
+    { name = "pn",                    type = "both" },
+    { name = "dphiT",                 type = "both" },
+    { name = "dalphaT",               type = "both" },
+    { name = "dphi3D",                type = "both" },
+    { name = "dalpha3D",              type = "both" },
+
+    # Pi0 Variables
+    { name = "pi0_invariant_mass",    type = "reco_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_momentum_mag",      type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_beam_costheta",     type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "pi0_opening_costheta",  type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_conv_dist",     type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "subleading_conv_dist",  type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_ke",            type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "subleading_ke",         type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_dirx",          type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_diry",          type = "both_bivar", biselector = "pi0_photon_pair" },
+    { name = "leading_dirz",          type = "both_bivar", biselector = "pi0_photon_pair" },
+
+    # Muon Variables
+    { name = "ke",                    type = "both_particle", selector = "leading_muon" },
+    { name = "azimuthal_angle",       type = "both_particle", selector = "leading_muon" },
+    { name = "polar_angle",           type = "both_particle", selector = "leading_muon" },
+    { name = "length",                type = "both_particle", selector = "leading_muon" },
+    { name = "containment",           type = "both_particle", selector = "leading_muon" },
+    { name = "end_x",                 type = "both_particle", selector = "leading_muon" },
+    { name = "end_y",                 type = "both_particle", selector = "leading_muon" },
+    { name = "end_z",                 type = "both_particle", selector = "leading_muon" },
+    { name = "px",                    type = "both_particle", selector = "leading_muon" },
+    { name = "py",                    type = "both_particle", selector = "leading_muon" },
+    { name = "pz",                    type = "both_particle", selector = "leading_muon" },
 ]

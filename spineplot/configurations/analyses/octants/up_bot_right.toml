@@ -1,0 +1,102 @@
+[[this_includes]]
+file = 'configurations/common/variables.toml'
+
+[[this_includes]]
+file = 'configurations/common/styles.toml'
+
+[[this_includes]]
+file = 'configurations/common/samples.toml'
+choose = {'samples' = ['mc_upstream_bot_right', 'mc_nonmatched_upstream_bot_right', 'onbeam_upstream_bot_right', 'offbeam_upstream_bot_right']}
+
+[output]
+path = 'figures/nominal/selected/1D/DSCB_pi0_mass/octants'
+
+[analysis]
+ordinate_sample = 'onbeam_upstream_bot_right'
+category_branch = 'true_category'
+category_assignment = [[0], [1], [2], [3, 4], [5], [6], [-10], [-100]]
+category_labels = [
+    'CC$0\pi^\pm 1\pi^0$',
+    'CC$0\pi^\pm >\!1\pi^0$',
+    'CC$\geq\!1\pi^\pm$',
+    'NC$\geq\!1\pi^\pm$',
+    'Other $\nu$',
+    'Cosmics',
+    'Offbeam',
+    'Data',
+]
+category_colors = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'black']
+category_types = ['histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'histogram', 'scatter']
+show_ratio = true
+
+##################################
+### Systematic Recipes ###########
+#
+# Each pattern is matched against the names of the systematics of each
+# sample (and of the recipes before it). The combined recipes below are
+# anchored with ^...$ so that they only pick up other recipes: unanchored,
+# 'interaction' would also match the reinteractions_*_Geant4 weights in
+# the campaign files.
+
+[[systematic_recipe]]
+name = 'stats'
+label = 'Stat.'
+pattern = '^(mc_upstream_bot_right|mc_nonmatched_upstream_bot_right)_statistical$'
+
+[[systematic_recipe]]
+name = 'flux'
+label = 'Flux Systematics'
+pattern = '(expskin|horncurrent|kminus|kplus|kzero|nucleoninexsec|nucleonqexsec|nucleontotxsec|piminus|pioninexsec|pionqexsec|piontotxsec|piplus)_Flux'
+
+[[systematic_recipe]]
+name = 'multisim_xsec'
+label = 'Multisim'
+pattern = 'GENIEReWeight_SBN_v1_multisim_(NCEL|CCRES|NCRES|COH|DISBY|FSI)+'
+
+[[systematic_recipe]]
+name = 'multisigma_xsec'
+label = 'Multisigma'
+pattern = 'GENIEReWeight_SBN_v1_multisigma_(ZExpA|VecFFCCQEshape|RPA_CCQE|CoulombCCQE|NormCCMEC|NormNCMEC|DecayAngMEC|MaNCEL|EtaNCEL|Mc|Mv|NonRESBG|Theta|AhtBY|BhtBY|CV|MFP|Fr|)+'
+
+[[systematic_recipe]]
+name = 'interaction'
+label = 'Interaction'
+pattern = '^(multisim|multisigma)_xsec$'
+
+[[systematic_recipe]]
+name = 'all_except_stats'
+label = 'Flux + Int.'
+pattern = '^(flux|interaction|detector)$'
+
+[[systematic_recipe]]
+name = 'all'
+label = 'Flux + Int.+ Stat.'
+pattern = '^(flux|interaction|stats)$'
+
+########################################
+######## Pi0 Mass DSCB Fit #############
+########################################
+
+[[figure]]
+name = 'reco_pi0_mass_upstream_bot_right'
+type = 'SimpleFigure'
+style = 'basic_sbnd'
+
+[[figure.artists]]
+type = 'SpineSpectra1D'
+variable = 'reco_pi0_mass'
+
+[figure.artists.draw_kwargs]
+fit_type = 'double_sided_crystal_ball'
+draw_error = 'stats'
+normalize = true
+show_ratio = true
+
+[figure.artists.draw_kwargs.vline]
+x = 134.9768
+label = 'PDG $m_{\pi^0}$ (134.98)'
+
+[figure.artists.draw_kwargs.legend_kwargs]
+ncol = 3
+loc = 'upper right'
+fit_fontsize = 10

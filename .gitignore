@@ -15,3 +15,4 @@ build/
 *.cmake
 Makefile
 project.db
+.venv/

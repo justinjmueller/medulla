@@ -3,6 +3,7 @@ from scipy.optimize import curve_fit
 from scipy.special import erf
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from matplotlib.collections import PatchCollection
 
@@ -129,7 +130,8 @@ class SpineSpectra(SpineArtist):
         self._systematics[sample._name] = sample._systematics
 
     def fit_with_function(self, ax, bin_centers, data, bin_edges, fit_type,
-                          range=(-1, 1), yerr=None, line_style='r-', label_prefix='') -> None:
+                          range=(-1, 1), yerr=None, line_style='r-', label_prefix='',
+                          add_to_legend=True):
         """
         Fit the data with a given function and plot the fit on the axis.
 
@@ -242,7 +244,22 @@ class SpineSpectra(SpineArtist):
 
             x_fit = np.linspace(*range, 1000)
             y_fit = self.double_sided_crystal_ball(x_fit, *popt)
-            ax.plot(x_fit, y_fit, line_style, lw=1.8, label=cb_label)
+            (line,) = ax.plot(
+                x_fit, y_fit, line_style, lw=1.8,
+                label=cb_label if add_to_legend else '_nolegend_'
+            )
+            param_lines = [
+                f'$\\mu$={popt[0]:.2f}$\\pm${perr[0]:.2f}',
+                f'$\\sigma$={popt[1]:.2f}$\\pm${perr[1]:.2f}',
+                f'$\\alpha_L$={popt[2]:.2f}',
+                f'$n_L$={popt[4]:.2f}',
+                f'$\\alpha_R$={popt[3]:.2f}',
+                f'$n_R$={popt[5]:.2f}',
+            ]
+            entries = [(line, f'{label_prefix}DSCB Fit')] + [
+                (Line2D([], [], linestyle='none'), p) for p in param_lines
+            ]
+            return entries
             
         # elif fit_type == 'double_sided_crystal_ball':
         #     # Double-sided Crystal Ball Fit with a gaussian core

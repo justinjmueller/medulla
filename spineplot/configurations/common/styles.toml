@@ -12,7 +12,7 @@ plot_kwargs = {'histtype' = 'barstacked', 'stacked' = true}
 name = 'confusion_matrix'
 style_sheet = "styles/confusion_matrix.mplstyle"
 markers = ['o', '^', 's', 'P', 'D']
-default_figsize = [6.0, 6.0]
+default_figsize = [7.5, 6.8]
 title = ''
 mark_pot = true
 mark_preliminary = '$\bf{SBND}$ Work-in-Progress'

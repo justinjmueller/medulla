@@ -1,18 +1,16 @@
 [[this_includes]]
-file = 'configurations/common/variables_all_sideband.toml'
-
-[[this_includes]]
 file = 'configurations/common/styles.toml'
 
 [output]
-path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/hists/DSCB_pi0mass/octants'
+path = 'figures/nominal/selected/1D/DSCB_pi0_mass'
 
 [[this_includes]]
 file = 'configurations/common/samples.toml'
-choose = {'samples' = ['mc_downstream_top_left', 'mc_nonmatched_downstream_top_left', 'onbeam_downstream_top_left']}
+# choose = {'samples' = ['mc_selected_sys', 'mc_nonmatched', 'onbeam', 'offbeam']}
+choose = {'samples' = ['mc']}
 
 [analysis]
-ordinate_sample = 'onbeam_downstream_top_left'
+ordinate_sample = 'mc'
 category_branch = 'true_category'
 category_assignment = [[0], [1], [2], [3, 4], [5], [6], [-10], [-100]]
 # category_assignment = [[0,1], [2,3], [4,5], [6,7], [8], [-10], [-100]]
@@ -58,17 +56,39 @@ pattern = '^(flux|interaction|detector)$'
 [[systematic_recipe]]
 name = 'stats'
 label = 'Stat.'
-pattern = '^(mc_downstream_top_left|mc_nonmatched_downstream_top_left)_statistical$'
+pattern = '^(mc)_statistical$'
 
 [[systematic_recipe]]
 name = 'all'
 label = 'Flux + Int.+ Stat.'
 pattern = '^(flux|interaction|stats)$'
 
-
+[variables.reco_pi0_mass]
+key = "reco_bivar_pi0_photon_pair_pi0_invariant_mass"
+range = [0, 400]
+nbins = 30
+xlabel = 'Reco. $m_{\gamma\gamma}$ [MeV/$c^2$]'
 
 [[figure]]
-name = 'reco_pi0_mass_downstream_top_left'
+name = 'reco_pi0_mass'
 type = 'SimpleFigure'
 style = 'basic_sbnd'
-artists = [{'type' = 'SpineSpectra1D', 'variable' = 'reco_pi0_mass', 'draw_kwargs' = {'fit_type' = 'double_sided_crystal_ball', 'draw_error' = 'all', 'normalize' = true, 'show_ratio' = true}, 'legend_kwargs' = {'ncol' = 2, 'loc' = 'upper right'}}]
+
+[[figure.artists]]
+type = 'SpineSpectra1D'
+variable = 'reco_pi0_mass'
+
+[figure.artists.draw_kwargs]
+fit_type = 'double_sided_crystal_ball'
+draw_error = ''
+normalize = true
+show_ratio = true
+
+[figure.artists.draw_kwargs.vline]
+x = 134.9768
+label = 'PDG $m_{\pi^0}$ (134.98)'
+
+[figure.artists.draw_kwargs.legend_kwargs]
+ncol = 2
+loc = 'upper right'
+fit_fontsize = 10

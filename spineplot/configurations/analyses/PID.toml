@@ -4,11 +4,12 @@ file = 'configurations/common/styles.toml'
 [samples.mc]
 key = 'mc'
 exposure_type = 'pot'
+trees = ['all_particles']
 # trees = ['signal_particles']
-trees = ['all_events_PID']
+# trees = ['selected_particles']
 
 [output]
-path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/PID/all'
+path = 'figures/nominal/all/PID'
 
 
 
@@ -46,6 +47,15 @@ xlabel = 'Predicted Particle Species'
 
 #########################################
 ######## Figures ########################
+# Available ConfusionMatrix draw_kwargs formatting options:
+#   show_null_column (bool), show_counts (bool), pct_fmt (str), count_fmt (str),
+#   hide_zeros (bool), normalize ('true'|'pred'|'all'), cmap (str), vmin/vmax (float),
+#   show_colorbar (bool), colorbar_label (str), cell_borders (bool), border_color (str),
+#   border_linewidth (float), pct_fontsize/count_fontsize (float),
+#   pct_fontweight/count_fontweight (str), count_alpha (float),
+#   text_light_color/text_dark_color (str), text_color_threshold (float),
+#   xlabel_fontsize/ylabel_fontsize/tick_fontsize/header_fontsize (float),
+#   ytick_rotation (float), header_vadj (float)
 
 # 1. Matched-only 5x5 PID efficiency matrix (each true-species column sums to 100%)
 [[figure]]
@@ -58,7 +68,14 @@ true_labels = 'true_particle_pid'
 predicted_labels = 'reco_particle_pid'
 xlabel = 'True Particle Species'
 ylabel = 'Predicted Particle Species'
-draw_kwargs = {'show_null_column' = false}
+[figure.artists.draw_kwargs]
+show_null_column = false
+show_counts = true
+cmap = 'Blues'
+show_colorbar = true
+cell_borders = true
+pct_fontsize = 11
+count_fontsize = 8.5
 
 # 2. Full 5x6 PID efficiency + matching matrix (adds top 'Null' row for reco_particle_pid = NaN)
 [[figure]]
@@ -71,7 +88,14 @@ true_labels = 'true_particle_pid'
 predicted_labels = 'reco_particle_pid'
 xlabel = 'True Particle Species'
 ylabel = 'Predicted Particle Species'
-draw_kwargs = {'show_null_column' = true}
+[figure.artists.draw_kwargs]
+show_null_column = true
+show_counts = true
+cmap = 'Blues'
+show_colorbar = true
+cell_borders = true
+pct_fontsize = 11
+count_fontsize = 8.5
 
 # 3. Track-only (muon / charged pion / proton) conditional confusion matrix
 [[figure]]
@@ -85,7 +109,14 @@ true_labels = 'true_particle_pid'
 predicted_labels = 'reco_particle_pid'
 xlabel = 'True Track Species'
 ylabel = 'Predicted Track Species'
-draw_kwargs = {'show_null_column' = false}
+[figure.artists.draw_kwargs]
+show_null_column = false
+show_counts = true
+cmap = 'Blues'
+show_colorbar = true
+cell_borders = true
+pct_fontsize = 13
+count_fontsize = 10
 
 # 4. Shower-only (photon / electron) conditional confusion matrix
 [[figure]]
@@ -99,4 +130,11 @@ true_labels = 'true_particle_pid'
 predicted_labels = 'reco_particle_pid'
 xlabel = 'True Shower Species'
 ylabel = 'Predicted Shower Species'
-draw_kwargs = {'show_null_column' = false}
+[figure.artists.draw_kwargs]
+show_null_column = false
+show_counts = true
+cmap = 'Blues'
+show_colorbar = true
+cell_borders = true
+pct_fontsize = 14
+count_fontsize = 11

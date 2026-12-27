@@ -1,19 +1,19 @@
 [[this_includes]]
-file = 'configurations/common/variables_all.toml'
+file = 'configurations/common/variables.toml'
 
 [[this_includes]]
 file = 'configurations/common/styles.toml'
 
 [[this_includes]]
 file = 'configurations/common/samples.toml'
-# choose = {'samples' = ['mc']}
-choose = {'samples' = ['mcsignal']}
+choose = {'samples' = ['mc']}
+# choose = {'samples' = ['mcsignal']}
 
 [output]
-path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/sideband/2D/signal/reco_qual'
+path = 'figures/no_flashmatch/2D/selected'
 
 [analysis]
-ordinate_sample = 'mcsignal'
+ordinate_sample = 'mc'
 category_branch = 'true_cc'
 # In CAF mctruth, true_cc == 1 is CC and true_cc == 0 is NC:
 category_assignment = [[1], [0]]
@@ -25,7 +25,7 @@ category_types = ['histogram', 'histogram']
 [[systematic_recipe]]
 name = 'stats'
 label = 'Stats'
-pattern = '(mcsignal)_statistical$'
+pattern = '(mc)_statistical$'
 
 # [[figure]]
 # name = 'true_opening_angle_vs_true_leading_shower_energy'

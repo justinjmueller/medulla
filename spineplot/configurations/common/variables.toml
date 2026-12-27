@@ -356,14 +356,15 @@ xlabel = 'True $\delta\alpha_{3\mathrm{D}}$ [rad]'
 [variables.reco_pi0_mass]
 key = "reco_bivar_pi0_photon_pair_pi0_invariant_mass"
 range = [0.0, 400.0]
-nbins = 25
+nbins = 30
 xlabel = 'Reco. $m_{\gamma\gamma}$ [MeV/$c^2$]'
 
 [variables.reco_pi0_mass_small]
 key = "reco_bivar_pi0_photon_pair_pi0_invariant_mass"
 range = [75.0, 190.0]
-nbins = 25
+nbins = 30
 xlabel = 'Reco. $m_{\gamma\gamma}$ [MeV/$c^2$]'
+
 
 [variables.reco_pi0_momentum_mag]
 key = "reco_bivar_pi0_photon_pair_pi0_momentum_mag"

@@ -1,0 +1,102 @@
+[[this_includes]]
+file = 'configurations/common/styles.toml'
+
+[samples.mc]
+key = 'mc'
+exposure_type = 'pot'
+# trees = ['signal_particles']
+trees = ['all_events_PID']
+
+[output]
+path = '/exp/sbnd/data/users/rlazur/medullas/medulla_detsys/figures/PID/all'
+
+
+
+#########################################
+######## PID Class Categories ###########
+#
+# SPINE Particle_t enum (selection/include/scorers.h):
+#   0 = kPhoton, 1 = kElectron, 2 = kMuon, 3 = kPion, 4 = kProton
+# Do not add [-1] here; ConfusionMatrix appends -1 ('Null') internally.
+
+[analysis]
+ordinate_sample = 'mc'
+category_branch = 'true_particle_pid'
+category_assignment = [[0], [1], [2], [3], [4]]
+category_labels = ['$\gamma$', '$e^{\pm}$', '$\mu^{\pm}$', '$\pi^{\pm}$', '$p$']
+category_colors = ['C0', 'C1', 'C2', 'C3', 'C4']
+category_types = ['histogram', 'histogram', 'histogram', 'histogram', 'histogram']
+
+
+#########################################
+######## Variables ######################
+
+[variables.true_particle_pid]
+key = 'true_particle_pid'
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = 'True Particle Species'
+
+[variables.reco_particle_pid]
+key = 'reco_particle_pid'
+range = [-0.5, 4.5]
+nbins = 5
+xlabel = 'Predicted Particle Species'
+
+
+#########################################
+######## Figures ########################
+
+# 1. Matched-only 5x5 PID efficiency matrix (each true-species column sums to 100%)
+[[figure]]
+name = 'pid_confusion_matrix'
+type = 'SimpleFigure'
+style = 'confusion_matrix'
+[[figure.artists]]
+type = 'ConfusionMatrix'
+true_labels = 'true_particle_pid'
+predicted_labels = 'reco_particle_pid'
+xlabel = 'True Particle Species'
+ylabel = 'Predicted Particle Species'
+draw_kwargs = {'show_null_column' = false}
+
+# 2. Full 5x6 PID efficiency + matching matrix (adds top 'Null' row for reco_particle_pid = NaN)
+[[figure]]
+name = 'pid_confusion_matrix_with_null'
+type = 'SimpleFigure'
+style = 'confusion_matrix'
+[[figure.artists]]
+type = 'ConfusionMatrix'
+true_labels = 'true_particle_pid'
+predicted_labels = 'reco_particle_pid'
+xlabel = 'True Particle Species'
+ylabel = 'Predicted Particle Species'
+draw_kwargs = {'show_null_column' = true}
+
+# 3. Track-only (muon / charged pion / proton) conditional confusion matrix
+[[figure]]
+name = 'pid_confusion_matrix_tracks'
+type = 'SimpleFigure'
+style = 'confusion_matrix'
+[[figure.artists]]
+type = 'ConfusionMatrix'
+groups = ['$\mu^{\pm}$', '$\pi^{\pm}$', '$p$']
+true_labels = 'true_particle_pid'
+predicted_labels = 'reco_particle_pid'
+xlabel = 'True Track Species'
+ylabel = 'Predicted Track Species'
+draw_kwargs = {'show_null_column' = false}
+
+# 4. Shower-only (photon / electron) conditional confusion matrix
+[[figure]]
+name = 'pid_confusion_matrix_showers'
+type = 'SimpleFigure'
+style = 'confusion_matrix'
+[[figure.artists]]
+type = 'ConfusionMatrix'
+groups = ['$\gamma$', '$e^{\pm}$']
+true_labels = 'true_particle_pid'
+predicted_labels = 'reco_particle_pid'
+xlabel = 'True Shower Species'
+ylabel = 'Predicted Shower Species'
+draw_kwargs = {'show_null_column' = false}
