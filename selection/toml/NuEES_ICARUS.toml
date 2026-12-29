@@ -20,7 +20,7 @@ fsthresh = [
     "@proton_threshold",
 ]
 
-[[sample]]
+#[[sample]]
 #name = "simulation"
 # name = "sbnd_bnblight"
 #name = "sbnd_offbnblight"
